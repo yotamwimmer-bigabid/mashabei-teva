@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>משאבי טבע – מתכוננים למבחן</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+/* Layout: one narrow column, a tab bar of five activities, one activity on screen at a time. */
+:root{
+  --bg:#EDF2EF; --surface:#FFFFFF; --ink:#16302E; --muted:#56706C; --line:#C9D7D2;
+  --accent:#0F7C74; --on-accent:#FFFFFF;
+  --live:#3A8A57; --nonlive:#3B74B2; --deplete:#C9583E; --product:#A87A08;
+  --display:"Secular One","Rubik","Arial Hebrew",Arial,sans-serif;
+  --body:"Rubik","Arial Hebrew",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1C1B; --surface:#182927; --ink:#E6F0ED; --muted:#9DB5B0; --line:#2E4542;
+    --accent:#4CC2B6; --on-accent:#06201D;
+    --live:#6FC08A; --nonlive:#7FB0E6; --deplete:#F0876D; --product:#E3B94A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1C1B; --surface:#182927; --ink:#E6F0ED; --muted:#9DB5B0; --line:#2E4542;
+  --accent:#4CC2B6; --on-accent:#06201D;
+  --live:#6FC08A; --nonlive:#7FB0E6; --deplete:#F0876D; --product:#E3B94A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+.app{max-width:720px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.15;margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.xp{color:var(--product)}
+.snd{font:inherit;cursor:pointer;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);background:var(--surface);
+  border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:500;white-space:nowrap}
+nav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2{font-family:var(--display);font-weight:400;font-size:1.45rem;margin:0;text-wrap:balance}
+h3{font-size:1.05rem;margin:0}
+p{margin:0}
+.view{display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--surface);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.lead{color:var(--muted)}
+.motto{font-family:var(--display);font-size:1.25rem;color:var(--accent)}
+.def{border-inline-start:5px solid var(--accent);padding-inline-start:12px;font-weight:500}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.col{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.col h3{font-family:var(--display);font-weight:400;font-size:1.15rem}
+.col ul{margin:0;padding-inline-start:20px}
+.t-live{background:color-mix(in srgb,var(--live) 15%,var(--surface))} .t-live h3{color:var(--live)}
+.t-non{background:color-mix(in srgb,var(--nonlive) 15%,var(--surface))} .t-non h3{color:var(--nonlive)}
+.t-dep{background:color-mix(in srgb,var(--deplete) 15%,var(--surface))} .t-dep h3{color:var(--deplete)}
+.t-prod{background:color-mix(in srgb,var(--product) 16%,var(--surface))} .t-prod h3{color:var(--product)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.step{border-radius:12px;padding:8px 14px;font-weight:500}
+.s1{background:color-mix(in srgb,var(--live) 18%,var(--surface))}
+.s2{background:color-mix(in srgb,var(--deplete) 18%,var(--surface))}
+.s3{background:color-mix(in srgb,var(--nonlive) 18%,var(--surface))}
+.s0{background:color-mix(in srgb,var(--product) 20%,var(--surface))}
+.step.gap{border:2px dashed var(--accent);background:transparent;color:var(--accent);font-family:var(--display);min-width:72px;text-align:center}
+.arr{color:var(--muted);font-weight:700}
+.chains{display:flex;flex-direction:column;gap:10px}
+ol.ask{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.btn,.opt{font:inherit;cursor:pointer;border-radius:14px}
+.chip{background:var(--surface);color:var(--ink);border:2px solid var(--line);padding:6px 14px;border-radius:999px}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn{background:var(--accent);color:var(--on-accent);border:0;padding:10px 20px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.prog .top{display:flex;justify-content:space-between;gap:8px}
+.streak{color:var(--deplete);font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.q{font-weight:500;font-size:1.1rem}
+.item{font-family:var(--display);font-size:2rem;text-align:center;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.item .ico{font-size:3.2rem;line-height:1}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opts.long{grid-template-columns:1fr}
+.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 14px;text-align:start;font-weight:500;min-width:0}
+.opts:not(.long) .opt{text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.75}
+.opt.right{border-color:var(--live);background:color-mix(in srgb,var(--live) 18%,var(--surface));opacity:1}
+.opt.wrong{border-color:var(--deplete);background:color-mix(in srgb,var(--deplete) 18%,var(--surface));opacity:1}
+.fb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;min-height:44px}
+.fb .ok{color:var(--live);font-weight:700} .fb .no{color:var(--deplete);font-weight:700}
+.score{font-family:var(--display);font-size:2.4rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.stars{font-size:1.8rem;letter-spacing:4px;color:var(--product)}
+.stars .off{color:var(--line)}
+.gain{color:var(--product);font-weight:700}
+.miss{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.card{min-height:210px;border:2px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;
+  padding:20px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;width:100%}
+.card .term{font-family:var(--display);font-size:1.7rem;text-wrap:balance}
+.card .hint{color:var(--muted);font-size:.9rem}
+.card .ans{font-size:1.15rem;font-weight:500}
+.card .ex{color:var(--muted)}
+/* trophies */
+.trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.trophy{border-radius:14px;background:var(--bg);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;text-decoration:none;color:var(--ink);min-width:0}
+.trophy .ico{font-size:2rem;line-height:1;filter:grayscale(1);opacity:.45}
+.trophy.on .ico{filter:none;opacity:1}
+.trophy .nm{font-weight:500;font-size:.95rem}
+.trophy .st{font-size:1rem;color:var(--product);letter-spacing:2px}
+.trophy .st .off{color:var(--line)}
+.champ{text-align:center;font-family:var(--display);font-size:1.3rem;color:var(--product)}
+canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (max-width:420px){header h1{font-size:1.7rem}.item{font-size:1.7rem}}
+@media (prefers-reduced-motion:no-preference){
+  .bar i{transition:width .25s}
+  .opt.right{animation:pop .35s}
+  .opt.wrong{animation:shake .4s}
+  .item{animation:drop .3s}
+  .card{transition:transform .15s}
+  .card:active{transform:scale(.98)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes drop{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+
+</head>
+<body>
+<canvas id="confetti" hidden></canvas>
+<div class="app" dir="rtl" lang="he">
+  <header>
+    <div>
+      <h1>משאבי טבע</h1>
+      <p>מתכוננים למבחן · כיתה ה׳</p>
+    </div>
+    <div class="hud">
+      <span class="pill xp" id="xp" aria-live="polite">⭐ 0</span>
+      <button class="snd" id="snd" type="button" aria-pressed="true" title="צלילים">🔊</button>
+    </div>
+  </header>
+
+  <nav aria-label="פעילויות">
+    <a href="#learn">לומדים</a>
+    <a href="#cards">כרטיסיות</a>
+    <a href="#sort">ממיינים</a>
+    <a href="#paths">מסלולים</a>
+    <a href="#quiz">מבחן</a>
+  </nav>
+
+  <!-- LEARN -->
+  <section class="view" id="view-learn">
+    <div class="panel">
+      <h2>הגביעים שלי</h2>
+      <p class="lead">בכל פעילות אפשר לזכות בשלושה כוכבים. אוספים את כולם?</p>
+      <div class="trophies" id="trophies"></div>
+      <p class="champ" id="champ" hidden>🏆 אלוף משאבי הטבע! 🏆</p>
+    </div>
+
+    <div class="panel">
+      <h2>משפט הזיכרון</h2>
+      <p class="motto">הטבע נותן ← האדם מעבד ← נוצר מוצר</p>
+      <p class="lead">נתקעת? שואלים שלוש שאלות:</p>
+      <ol class="ask">
+        <li><strong>מאיפה זה הגיע?</strong> מן הטבע</li>
+        <li><strong>מה האדם עשה?</strong> עיבד או שינה</li>
+        <li><strong>מה ייצרו מזה?</strong> מוצר לשימוש</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2>מה זה משאב טבע?</h2>
+      <p class="def">דבר שמקורו בטבע, שבני האדם מנצלים כדי לספק את הצרכים שלהם.</p>
+      <h3>איפה מוצאים משאבי טבע?</h3>
+      <div class="cols">
+        <div class="col t-live"><h3>🌳 ביבשה</h3><p>עצים, סלעים, קרקע</p></div>
+        <div class="col t-non"><h3>🌊 במים</h3><p>דגים, מים, מלח</p></div>
+        <div class="col t-prod"><h3>💨 באוויר</h3><p>אוויר, רוח</p></div>
+        <div class="col t-dep"><h3>⛏️ מתחת לקרקע</h3><p>נפט, עפרות מתכת</p></div>
+      </div>
+      <h3>מה משאבי הטבע נותנים לנו?</h3>
+      <p><strong>חומרים</strong> (עץ, חול, נחושת) · <strong>אנרגיה</strong> (שמש, רוח, דלק) · <strong>יצורים חיים</strong> (עצים, דגים)</p>
+    </div>
+
+    <div class="panel">
+      <h2>שתי משפחות של משאבי טבע</h2>
+      <p class="lead">איך יודעים? שואלים: האם המקור הוא צמח או בעל חיים?</p>
+      <div class="cols">
+        <div class="col t-live"><h3>🐑 מן החי</h3><p>מקורם ביצורים חיים</p>
+          <ul><li>עצים ← עץ לבנייה</li><li>כותנה ← בגד</li><li>דגים ← מזון</li><li>צמר ← לבוש</li></ul></div>
+        <div class="col t-non"><h3>🪨 שאינם מן החי</h3><p>אינם יצורים חיים</p>
+          <ul><li>חול ← זכוכית</li><li>נפט גולמי ← פלסטיק</li><li>עפרת נחושת ← מתכת</li><li>שמש ורוח ← אנרגיה</li></ul></div>
+      </div>
+      <p class="lead">תזכורת: דג בים הוא משאב טבע. דג מבושל הוא כבר מוצר מזון.</p>
+    </div>
+
+    <div class="panel">
+      <h2>מתחדש או מתכלה?</h2>
+      <p class="lead">שואלים: האם הטבע יכול לחדש אותו בקצב מתאים?</p>
+      <div class="cols">
+        <div class="col t-live"><h3>♻️ מתחדש</h3><p>יכול להיווצר שוב או להתחדש בטבע.</p>
+          <ul><li>שמש</li><li>רוח</li><li>מים במחזור המים</li><li>עצים ובעלי חיים</li></ul></div>
+        <div class="col t-dep"><h3>⏳ מתכלה</h3><p>הכמות שלו מוגבלת, והשימוש מפחית את המלאי.</p>
+          <ul><li>נפט גולמי</li><li>פחם</li><li>עפרות מתכת</li><li>גז טבעי</li></ul></div>
+      </div>
+      <p class="def">מתחדש ≠ בלתי מוגבל. גם במשאב מתחדש חשוב להשתמש באחריות.</p>
+    </div>
+
+    <div class="panel">
+      <h2>מהטבע אל המוצר</h2>
+      <div class="chain">
+        <span class="step s1">חומר טבעי</span><span class="arr">←</span>
+        <span class="step s0">עיבוד</span><span class="arr">←</span>
+        <span class="step s2">חומר מעובד</span><span class="arr">←</span>
+        <span class="step s3">מוצר</span>
+      </div>
+      <h3>ארבע דוגמאות</h3>
+      <div class="chains" id="learn-chains"></div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="view" id="view-cards" hidden>
+    <h2>כרטיסיות</h2>
+    <p class="lead">אומרים את התשובה בקול, ורק אז הופכים את הכרטיס.</p>
+    <div class="chips" id="deck-chips"></div>
+    <div class="panel" id="cards-box"></div>
+  </section>
+
+  <!-- SORT -->
+  <section class="view" id="view-sort" hidden>
+    <h2>ממיינים</h2>
+    <p class="lead">בוחרים משחק מיון, ומחליטים לאן כל דבר שייך.</p>
+    <div class="chips" id="sort-chips"></div>
+    <div class="panel" id="sort-box"></div>
+  </section>
+
+  <!-- PATHS -->
+  <section class="view" id="view-paths" hidden>
+    <h2>מסלולים</h2>
+    <p class="lead">בכל מסלול חסר שלב אחד. מה חסר?</p>
+    <div class="panel" id="paths-box"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="view-quiz" hidden>
+    <h2>מבחן תרגול</h2>
+    <p class="lead">מאגר של <span id="quiz-count"></span> שאלות מכל החומר: הגדרות, השלמת משפטים, מיון, "מי לא שייך" ומסלולים. בכל סיבוב השאלות מתחלפות.</p>
+    <div class="chips" id="quiz-chips"></div>
+    <div class="panel" id="quiz-box"></div>
+  </section>
+</div>
+
+<script>
+document.documentElement.lang = 'he';
+document.documentElement.dir = 'rtl';
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('teva:' + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('teva:' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sound (WebAudio, tiny beeps) ---------- */
+let soundOn = store.get('sound') !== false, ctx = null;
+function tone(seq) {
+  if (!soundOn) return;
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    let t = ctx.currentTime;
+    seq.forEach(([f, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d); t += d;
+    });
+  } catch (e) {}
+}
+const SND = {
+  right: () => tone([[660, .09], [880, .14]]),
+  wrong: () => tone([[220, .18]]),
+  streak: () => tone([[660, .07], [880, .07], [1100, .07], [1320, .16]]),
+  win: () => tone([[523, .1], [659, .1], [784, .1], [1047, .25]]),
+  flip: () => tone([[500, .05]])
+};
+const sndBtn = $('#snd');
+function drawSnd() { sndBtn.textContent = soundOn ? '🔊' : '🔇'; sndBtn.setAttribute('aria-pressed', soundOn); }
+sndBtn.onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); drawSnd(); if (soundOn) SND.flip(); };
+drawSnd();
+
+/* ---------- XP ---------- */
+let xp = store.get('xp') || 0;
+const xpEl = $('#xp');
+function drawXP() { xpEl.textContent = '⭐ ' + xp; }
+function addXP(n) { xp += n; store.set('xp', xp); drawXP(); }
+drawXP();
+
+/* ---------- confetti ---------- */
+function confetti() {
+  if (reduced) return;
+  const c = $('#confetti'), g = c.getContext('2d');
+  c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#0F7C74', '#E3B94A', '#F0876D', '#7FB0E6', '#6FC08A'];
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, r: 4 + Math.random() * 6, vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, a: Math.random() * 6, col: pickOne(cols) }));
+  const t0 = performance.now();
+  (function frame(now) {
+    g.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.y += p.vy; p.x += p.vx; p.a += .1; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.col; g.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); g.restore(); });
+    if (now - t0 < 2600) requestAnimationFrame(frame); else { g.clearRect(0, 0, c.width, c.height); c.hidden = true; }
+  })(t0);
+}
+
+/* ---------- content (from the booklet) ---------- */
+const ICON = {
+  'חול קוורץ': '🏖️', 'חול': '🏖️', 'זכוכית': '🪟', 'בקבוק': '🍾', 'משקפיים': '👓',
+  'נפט גולמי': '🛢️', 'נפט': '🛢️', 'חומרים פלסטיים': '🧴', 'קסדה': '⛑️', 'כיסא': '🪑',
+  'עץ': '🪵', 'עצים': '🌳', 'לוחות עץ': '🪵', 'שולחן': '🪑', 'צעצוע': '🧸',
+  'עפרת נחושת': '🪨', 'עפרות מתכת': '⛏️', 'מטילי נחושת': '🔩', 'ברז': '🚰', 'מטבע': '🪙',
+  'כותנה': '🌱', 'דגים': '🐟', 'צמר': '🐑', 'שמש': '☀️', 'רוח': '💨', 'סלע': '🪨', 'סלעים': '🪨',
+  'מים': '💧', 'מים במחזור המים': '🌧️', 'בעלי חיים': '🐄', 'פחם': '⚫', 'גז טבעי': '🔥', 'קרקע': '🟫', 'מלח': '🧂'
+};
+const ico = n => ICON[n] || '';
+
+const CHAINS = [
+  ['חול קוורץ', 'זכוכית', ['בקבוק', 'משקפיים']],
+  ['נפט גולמי', 'חומרים פלסטיים', ['קסדה', 'כיסא']],
+  ['עץ', 'לוחות עץ', ['שולחן', 'צעצוע']],
+  ['עפרת נחושת', 'מטילי נחושת', ['ברז', 'מטבע']]
+];
+
+const DECKS = [
+  { id: 'terms', name: 'מילים שצריך לדעת', cards: [
+    ['משאב טבע', 'דבר שמקורו בטבע', 'עץ, מים, נפט'],
+    ['חומר טבעי', 'חומר שלא עבר עיבוד', 'חול קוורץ'],
+    ['חומר מעובד', 'חומר שעבר שינוי בידי האדם', 'זכוכית, פלסטיק'],
+    ['מוצר', 'דבר שיוצר לשימוש', 'בקבוק, שולחן'],
+    ['משאב מן החי', 'מקורו בצמח או בבעל חיים', 'עץ, דג'],
+    ['משאב שאינו מן החי', 'לא מקורו ביצור חי', 'רוח, סלע, נפט'],
+    ['מתחדש', 'יכול להתחדש בטבע', 'רוח, שמש'],
+    ['מתכלה', 'יש ממנו כמות מוגבלת', 'נפט, פחם']
+  ]},
+  { id: 'exam', name: 'שאלות כמו במבחן', cards: [
+    ['מהו משאב טבע?', 'דבר שמקורו בטבע, שהאדם משתמש בו לצרכיו.', ''],
+    ['תן שתי דוגמאות למשאבים מן החי.', 'למשל עצים, דגים או כותנה.', ''],
+    ['תן שתי דוגמאות למשאבים שאינם מן החי.', 'למשל חול, נפט, רוח או מים.', ''],
+    ['מה ההבדל בין מתחדש למתכלה?', 'מתחדש יכול להתחדש; מתכלה מוגבל ועלול להיגמר.', ''],
+    ['מה ההבדל בין חומר טבעי לחומר מעובד?', 'חומר טבעי לא עבר עיבוד. חומר מעובד עבר שינוי בידי האדם.', 'חול קוורץ הוא טבעי, זכוכית היא מעובדת'],
+    ['מדוע בני האדם זקוקים למשאבי טבע?', 'כדי להשיג מזון, חומרים ואנרגיה.', ''],
+    ['מה הסדר מהטבע אל המוצר?', 'חומר טבעי ← עיבוד ← חומר מעובד ← מוצר', '']
+  ]}
+];
+
+const SORTS = [
+  { id: 'life', name: 'מן החי או לא?', ask: 'מאיזו משפחה המשאב הזה?',
+    groups: { 'מן החי': ['עצים', 'כותנה', 'דגים', 'צמר'], 'שאינו מן החי': ['חול', 'נפט גולמי', 'עפרת נחושת', 'שמש', 'רוח', 'סלע', 'מים'] },
+    why: { 'מן החי': 'המקור שלו הוא צמח או בעל חיים.', 'שאינו מן החי': 'המקור שלו אינו צמח ואינו בעל חיים.' } },
+  { id: 'renew', name: 'מתחדש או מתכלה?', ask: 'המשאב הזה מתחדש או מתכלה?',
+    groups: { 'מתחדש': ['שמש', 'רוח', 'מים במחזור המים', 'עצים', 'בעלי חיים'], 'מתכלה': ['נפט גולמי', 'פחם', 'עפרות מתכת', 'גז טבעי'] },
+    why: { 'מתחדש': 'הוא יכול להיווצר שוב או להתחדש בטבע.', 'מתכלה': 'הכמות שלו מוגבלת, והשימוש מפחית את המלאי.' } },
+  { id: 'stage', name: 'טבעי, מעובד או מוצר?', ask: 'באיזה שלב במסלול זה נמצא?',
+    groups: { 'חומר טבעי': ['חול קוורץ', 'נפט גולמי', 'עץ', 'עפרת נחושת'], 'חומר מעובד': ['זכוכית', 'חומרים פלסטיים', 'לוחות עץ', 'מטילי נחושת'], 'מוצר': ['בקבוק', 'משקפיים', 'קסדה', 'כיסא', 'שולחן', 'ברז', 'מטבע'] },
+    why: { 'חומר טבעי': 'זה חומר שלא עבר עיבוד.', 'חומר מעובד': 'זה חומר שעבר שינוי בידי האדם.', 'מוצר': 'זה דבר שיוצר לשימוש.' } },
+  { id: 'where', name: 'איפה מוצאים?', ask: 'איפה מוצאים את המשאב הזה?',
+    groups: { 'ביבשה': ['עצים', 'סלעים', 'קרקע'], 'במים': ['דגים', 'מלח'], 'באוויר': ['רוח'], 'מתחת לקרקע': ['נפט', 'עפרות מתכת'] },
+    why: {} }
+];
+
+const QUIZ = [
+  // ---- הגדרות ומילים (def) ----
+  ['מהו משאב טבע?', 'דבר שמקורו בטבע, שבני האדם מנצלים לצרכים שלהם', ['חומר שעבר שינוי בידי האדם', 'דבר שיוצר לשימוש', 'כל דבר שקונים בחנות'], 'משאב טבע = מקורו בטבע.', 'def'],
+  ['השלם: משאב טבע מקורו ב____.', 'טבע', ['מפעל', 'חנות', 'בית'], 'טבע = מקור. זו תמיד השאלה הראשונה.', 'def'],
+  ['מה השאלה הראשונה ששואלים תמיד על משאב?', 'מאיפה זה הגיע?', ['כמה זה עולה?', 'איזה צבע יש לזה?', 'מי קנה את זה?'], 'מילת שליפה: טבע = מקור.', 'def'],
+  ['חומר שלא עבר עיבוד נקרא…', 'חומר טבעי', ['חומר מעובד', 'מוצר', 'משאב מתכלה'], 'למשל חול קוורץ.', 'def'],
+  ['חומר שעבר שינוי בידי האדם נקרא…', 'חומר מעובד', ['חומר טבעי', 'משאב מן החי', 'משאב מתחדש'], 'למשל זכוכית ופלסטיק.', 'def'],
+  ['דבר שיוצר כדי שנשתמש בו נקרא…', 'מוצר', ['חומר טבעי', 'משאב טבע', 'חומר מעובד'], 'למשל בקבוק או שולחן.', 'def'],
+  ['משאב שמקורו בצמח או בבעל חיים נקרא…', 'משאב מן החי', ['משאב שאינו מן החי', 'חומר מעובד', 'מוצר'], 'למשל עץ או דג.', 'def'],
+  ['משאב שלא מקורו ביצור חי נקרא…', 'משאב שאינו מן החי', ['משאב מן החי', 'מוצר', 'חומר מעובד'], 'למשל רוח, סלע או נפט.', 'def'],
+  ['משאב שיכול להתחדש בטבע נקרא…', 'מתחדש', ['מתכלה', 'מעובד', 'טבעי'], 'למשל רוח ושמש.', 'def'],
+  ['משאב שעלול להיגמר נקרא…', 'מתכלה', ['מתחדש', 'מעובד', 'טבעי'], 'מתכלה = מלאי מוגבל.', 'def'],
+  ['השלם: זכוכית היא חומר ____.', 'מעובד', ['טבעי', 'מתחדש', 'מן החי'], 'זכוכית עברה עיבוד מחול קוורץ.', 'def'],
+  ['השלם: נפט גולמי הוא חומר ____.', 'טבעי', ['מעובד', 'מתחדש', 'מן החי'], 'נפט גולמי עוד לא עבר עיבוד.', 'def'],
+  ['מה פירוש "מתכלה = מלאי מוגבל"?', 'יש ממנו כמות מוגבלת, והשימוש מפחית אותה', ['אפשר להשתמש בו בלי סוף', 'הוא נוצר שוב כל יום', 'הוא נמצא רק במים'], 'מילת שליפה למתכלה.', 'def'],
+  ['מה פירוש "מתחדש = נוצר שוב"?', 'הטבע יכול ליצור אותו שוב או לחדש אותו', ['האדם מייצר אותו במפעל', 'הוא נגמר מהר', 'הוא תמיד מתחת לקרקע'], 'מילת שליפה למתחדש.', 'def'],
+  ['מה ההבדל בין חומר טבעי לחומר מעובד?', 'טבעי לא עבר עיבוד; מעובד עבר שינוי בידי האדם', ['טבעי הוא מוצר; מעובד הוא משאב', 'טבעי נמצא במים; מעובד ביבשה', 'אין הבדל ביניהם'], 'חול קוורץ הוא טבעי, זכוכית היא מעובדת.', 'def'],
+
+  // ---- איפה מוצאים ומה מקבלים (where) ----
+  ['איפה מוצאים עצים, סלעים וקרקע?', 'ביבשה', ['במים', 'באוויר', 'מתחת לקרקע'], 'ביבשה: עצים, סלעים, קרקע.', 'where'],
+  ['איפה מוצאים דגים ומלח?', 'במים', ['ביבשה', 'באוויר', 'מתחת לקרקע'], 'במים: דגים, מים, מלח.', 'where'],
+  ['איפה מוצאים רוח?', 'באוויר', ['במים', 'מתחת לקרקע', 'ביבשה'], 'באוויר: אוויר, רוח.', 'where'],
+  ['איפה מוצאים נפט ועפרות מתכת?', 'מתחת לקרקע', ['באוויר', 'במים', 'על העצים'], 'מתחת לקרקע: נפט, עפרות מתכת.', 'where'],
+  ['איזה משאב טבע מוצאים במים?', 'מלח', ['נפט', 'סלעים', 'רוח'], 'מלח מופק ממי הים.', 'where'],
+  ['איזה משאב טבע מוצאים מתחת לקרקע?', 'נפט', ['דגים', 'רוח', 'עצים'], 'נפט נמצא מתחת לקרקע.', 'where'],
+  ['מה משאבי הטבע נותנים לנו?', 'חומרים, אנרגיה ויצורים חיים', ['רק אנרגיה', 'רק מוצרים מוכנים', 'רק מים ואוויר'], 'שלושה דברים: חומרים, אנרגיה, יצורים חיים.', 'where'],
+  ['שמש, רוח ודלק הם דוגמאות למשאבים שנותנים לנו…', 'אנרגיה', ['חומרים', 'יצורים חיים', 'מזון'], 'אנרגיה: שמש, רוח, דלק.', 'where'],
+  ['עץ, חול ונחושת הם דוגמאות למשאבים שנותנים לנו…', 'חומרים', ['אנרגיה', 'יצורים חיים', 'מים'], 'חומרים: עץ, חול, נחושת.', 'where'],
+  ['עצים ודגים הם דוגמאות למשאבים שהם…', 'יצורים חיים', ['אנרגיה', 'חומרים מעובדים', 'מוצרים'], 'יצורים חיים: עצים, דגים.', 'where'],
+  ['מדוע בני האדם זקוקים למשאבי טבע?', 'כדי להשיג מזון, חומרים ואנרגיה', ['כדי שהטבע יתחדש מהר יותר', 'כי אי אפשר לעבד אותם', 'רק כדי לבנות בתים'], 'משאבי הטבע נותנים לנו חומרים, אנרגיה ויצורים חיים.', 'where'],
+
+  // ---- מן החי / שאינו מן החי (life) ----
+  ['איזה מהבאים הוא משאב מן החי?', 'כותנה', ['חול', 'נפט גולמי', 'רוח'], 'כותנה מגיעה מצמח.', 'life'],
+  ['איזה מהבאים הוא משאב שאינו מן החי?', 'סלע', ['דגים', 'צמר', 'עצים'], 'סלע אינו צמח ואינו בעל חיים.', 'life'],
+  ['איך בודקים אם משאב הוא מן החי?', 'שואלים אם המקור הוא צמח או בעל חיים', ['שואלים אם הוא יקר', 'שואלים אם הוא נמצא במים', 'שואלים אם האדם עיבד אותו'], 'אם כן – מן החי. אם לא – שאינו מן החי.', 'life'],
+  ['דגים – מן החי או שאינו מן החי?', 'מן החי', ['שאינו מן החי'], 'דג הוא בעל חיים.', 'life'],
+  ['חול – מן החי או שאינו מן החי?', 'שאינו מן החי', ['מן החי'], 'חול אינו צמח ואינו בעל חיים.', 'life'],
+  ['צמר – מן החי או שאינו מן החי?', 'מן החי', ['שאינו מן החי'], 'צמר מגיע מכבשים.', 'life'],
+  ['רוח – מן החי או שאינו מן החי?', 'שאינו מן החי', ['מן החי'], 'רוח אינה יצור חי.', 'life'],
+  ['עץ – מן החי או שאינו מן החי?', 'מן החי', ['שאינו מן החי'], 'עץ הוא צמח.', 'life'],
+  ['נפט גולמי – מן החי או שאינו מן החי?', 'שאינו מן החי', ['מן החי'], 'נפט אינו יצור חי.', 'life'],
+  ['מה מכינים מכותנה?', 'בגד', ['זכוכית', 'מתכת', 'אנרגיה'], 'כותנה ← בגד.', 'life'],
+  ['מה מכינים מצמר?', 'לבוש', ['פלסטיק', 'זכוכית', 'מזון'], 'צמר ← לבוש.', 'life'],
+  ['מה מכינים מחול?', 'זכוכית', ['בגד', 'פלסטיק', 'מתכת'], 'חול ← זכוכית.', 'life'],
+  ['מה מכינים מעפרת נחושת?', 'מתכת', ['זכוכית', 'פלסטיק', 'בגד'], 'עפרת נחושת ← מתכת.', 'life'],
+  ['מה מקבלים משמש ורוח?', 'אנרגיה', ['מזון', 'לבוש', 'זכוכית'], 'שמש ורוח ← אנרגיה.', 'life'],
+  ['מה מקבלים מדגים?', 'מזון', ['אנרגיה', 'בגד', 'מתכת'], 'דגים ← מזון.', 'life'],
+  ['דג בים הוא משאב טבע. מה הוא דג מבושל?', 'מוצר מזון', ['חומר טבעי', 'משאב מתכלה', 'משאב שאינו מן החי'], 'אחרי שהאדם עיבד אותו, הוא כבר מוצר.', 'life'],
+  ['עצים, כותנה, דגים וצמר הם כולם…', 'משאבים מן החי', ['משאבים שאינם מן החי', 'משאבים מתכלים', 'חומרים מעובדים'], 'כולם מגיעים מצמחים או מבעלי חיים.', 'life'],
+  ['חול, נפט, שמש ורוח הם כולם…', 'משאבים שאינם מן החי', ['משאבים מן החי', 'מוצרים', 'חומרים מעובדים'], 'אף אחד מהם אינו יצור חי.', 'life'],
+  ['מי לא שייך לקבוצה: עצים, כותנה, נפט גולמי, דגים?', 'נפט גולמי', ['עצים', 'כותנה', 'דגים'], 'כל השאר מן החי; נפט אינו.', 'life'],
+  ['מי לא שייך לקבוצה: חול, רוח, צמר, סלע?', 'צמר', ['חול', 'רוח', 'סלע'], 'כל השאר אינם מן החי; צמר מגיע מכבשה.', 'life'],
+
+  // ---- מתחדש / מתכלה (renew) ----
+  ['מה ההבדל בין משאב מתחדש למשאב מתכלה?', 'מתחדש יכול להתחדש בטבע; מתכלה מוגבל ועלול להיגמר', ['מתחדש הוא מן החי; מתכלה אינו מן החי', 'מתחדש הוא מוצר; מתכלה הוא חומר טבעי', 'אין הבדל ביניהם'], 'מתחדש = נוצר שוב. מתכלה = מלאי מוגבל.', 'renew'],
+  ['איזה מהבאים הוא משאב מתכלה?', 'פחם', ['שמש', 'רוח', 'מים במחזור המים'], 'מפחם יש כמות מוגבלת.', 'renew'],
+  ['איזה מהבאים הוא משאב מתכלה?', 'גז טבעי', ['שמש', 'עצים', 'מים במחזור המים'], 'גז טבעי עלול להיגמר.', 'renew'],
+  ['איזה מהבאים הוא משאב מתחדש?', 'רוח', ['נפט גולמי', 'גז טבעי', 'עפרות מתכת'], 'רוח מתחדשת בטבע.', 'renew'],
+  ['איזה מהבאים הוא משאב מתחדש?', 'מים במחזור המים', ['פחם', 'נפט גולמי', 'עפרות מתכת'], 'מחזור המים מחדש את המים.', 'renew'],
+  ['"מתחדש" פירושו "בלתי מוגבל"?', 'לא. גם במשאב מתחדש חשוב להשתמש באחריות', ['כן, אפשר להשתמש בלי סוף', 'כן, אבל רק בשמש', 'לא, כי מתחדש הוא בעצם מתכלה'], 'מתחדש ≠ בלתי מוגבל.', 'renew'],
+  ['מדוע משאב מתכלה עלול להיגמר?', 'הכמות שלו מוגבלת, והשימוש מפחית את המלאי', ['כי הוא נמצא במים', 'כי הוא מן החי', 'כי האדם לא מעבד אותו'], 'משאב מתכלה אינו מתחדש בקצב החיים שלנו.', 'renew'],
+  ['מה קורה למלאי של משאב מתכלה כשמשתמשים בו?', 'הוא פוחת', ['הוא גדל', 'הוא נשאר אותו דבר', 'הוא מתחדש מיד'], 'השימוש מפחית את המלאי.', 'renew'],
+  ['האם משאב מתכלה מתחדש בקצב החיים שלנו?', 'לא', ['כן'], 'משאב מתכלה אינו מתחדש בקצב החיים שלנו.', 'renew'],
+  ['איך נכון להשתמש במשאב מתחדש?', 'באחריות', ['בלי הגבלה', 'בכלל לא', 'רק בחורף'], 'גם במשאב מתחדש חשוב להשתמש באחריות.', 'renew'],
+  ['מה שואלים כדי להחליט אם משאב מתחדש או מתכלה?', 'האם הטבע יכול לחדש אותו בקצב מתאים?', ['האם האדם עיבד אותו?', 'האם הוא יקר?', 'האם הוא נמצא ביבשה?'], 'זו השאלה מהחוברת.', 'renew'],
+  ['מי לא שייך לקבוצה: שמש, רוח, פחם, עצים?', 'פחם', ['שמש', 'רוח', 'עצים'], 'כל השאר מתחדשים; פחם מתכלה.', 'renew'],
+  ['מי לא שייך לקבוצה: נפט גולמי, גז טבעי, רוח, עפרות מתכת?', 'רוח', ['נפט גולמי', 'גז טבעי', 'עפרות מתכת'], 'כל השאר מתכלים; רוח מתחדשת.', 'renew'],
+  ['עצים ובעלי חיים הם משאבים…', 'מתחדשים', ['מתכלים', 'מעובדים', 'שאינם מן החי'], 'הם יכולים להיווצר שוב בטבע.', 'renew'],
+  ['שמש – מתחדש או מתכלה?', 'מתחדש', ['מתכלה'], 'השמש מתחדשת.', 'renew'],
+  ['נפט גולמי – מתחדש או מתכלה?', 'מתכלה', ['מתחדש'], 'כמות הנפט מוגבלת.', 'renew'],
+  ['עפרות מתכת – מתחדש או מתכלה?', 'מתכלה', ['מתחדש'], 'כמות העפרות מוגבלת.', 'renew'],
+
+  // ---- מסלולים ותרשים ההחלטה (path) ----
+  ['מה הסדר הנכון?', 'חומר טבעי ← עיבוד ← חומר מעובד ← מוצר', ['מוצר ← עיבוד ← חומר טבעי ← חומר מעובד', 'חומר מעובד ← חומר טבעי ← עיבוד ← מוצר', 'עיבוד ← מוצר ← חומר טבעי ← חומר מעובד'], 'מקור בטבע ← עיבוד ← חומר חדש ← מוצר.', 'path'],
+  ['משפט הזיכרון: הטבע נותן ← ____ ← נוצר מוצר', 'האדם מעבד', ['הטבע מעבד', 'האדם קונה', 'המוצר נגמר'], 'הטבע נותן ← האדם מעבד ← נוצר מוצר.', 'path'],
+  ['"מאיפה זה הגיע?" – מה התשובה הנכונה?', 'מן הטבע', ['מהחנות', 'מהמפעל', 'מהבית'], 'השאלה הראשונה מבין שלוש השאלות.', 'path'],
+  ['"מה האדם עשה?" – מה התשובה הנכונה?', 'עיבד או שינה', ['קנה', 'זרק', 'שמר'], 'השאלה השנייה מבין שלוש השאלות.', 'path'],
+  ['"מה ייצרו מזה?" – מה התשובה הנכונה?', 'מוצר לשימוש', ['חומר טבעי', 'משאב טבע', 'אנרגיה'], 'השאלה השלישית מבין שלוש השאלות.', 'path'],
+  ['חול קוורץ ← ____ ← בקבוק. מה חסר?', 'זכוכית', ['חומרים פלסטיים', 'לוחות עץ', 'מטילי נחושת'], 'מחול קוורץ מכינים זכוכית.', 'path'],
+  ['נפט גולמי ← ____ ← קסדה. מה חסר?', 'חומרים פלסטיים', ['זכוכית', 'לוחות עץ', 'מטילי נחושת'], 'מנפט גולמי מכינים חומרים פלסטיים.', 'path'],
+  ['עץ ← ____ ← שולחן. מה חסר?', 'לוחות עץ', ['זכוכית', 'חומרים פלסטיים', 'מטילי נחושת'], 'מעץ מכינים לוחות עץ.', 'path'],
+  ['עפרת נחושת ← ____ ← ברז. מה חסר?', 'מטילי נחושת', ['לוחות עץ', 'זכוכית', 'חומרים פלסטיים'], 'מעפרת נחושת מכינים מטילי נחושת.', 'path'],
+  ['מאיזה חומר טבעי מכינים זכוכית?', 'חול קוורץ', ['נפט גולמי', 'עץ', 'עפרת נחושת'], 'חול קוורץ ← זכוכית.', 'path'],
+  ['מאיזה חומר טבעי מכינים חומרים פלסטיים?', 'נפט גולמי', ['חול קוורץ', 'עץ', 'עפרת נחושת'], 'נפט גולמי ← חומרים פלסטיים.', 'path'],
+  ['מאיזה חומר טבעי מכינים מטילי נחושת?', 'עפרת נחושת', ['חול קוורץ', 'נפט גולמי', 'עץ'], 'עפרת נחושת ← מטילי נחושת.', 'path'],
+  ['איזה מוצר מכינים מזכוכית?', 'משקפיים', ['קסדה', 'צעצוע', 'מטבע'], 'זכוכית ← בקבוק או משקפיים.', 'path'],
+  ['איזה מוצר מכינים מחומרים פלסטיים?', 'כיסא', ['בקבוק', 'שולחן', 'מטבע'], 'חומרים פלסטיים ← קסדה או כיסא.', 'path'],
+  ['איזה מוצר מכינים מלוחות עץ?', 'צעצוע', ['משקפיים', 'ברז', 'קסדה'], 'לוחות עץ ← שולחן או צעצוע.', 'path'],
+  ['איזה מוצר מכינים ממטילי נחושת?', 'ברז', ['בקבוק', 'שולחן', 'קסדה'], 'מטילי נחושת ← ברז או מטבע.', 'path'],
+  ['זכוכית היא…', 'חומר מעובד', ['חומר טבעי', 'מוצר', 'משאב מן החי'], 'זכוכית נוצרת מחול קוורץ אחרי עיבוד.', 'path'],
+  ['נפט גולמי הוא…', 'חומר טבעי', ['חומר מעובד', 'מוצר', 'משאב מן החי'], 'נפט גולמי עוד לא עבר עיבוד.', 'path'],
+  ['לוחות עץ הם…', 'חומר מעובד', ['חומר טבעי', 'מוצר', 'משאב מתכלה'], 'העץ עבר עיבוד ללוחות, אבל זה עוד לא מוצר.', 'path'],
+  ['מטבע הוא…', 'מוצר', ['חומר טבעי', 'חומר מעובד', 'משאב טבע'], 'מטבע יוצר לשימוש.', 'path'],
+  ['עפרת נחושת היא…', 'חומר טבעי', ['חומר מעובד', 'מוצר', 'משאב מתחדש'], 'העפרה עוד לא עברה עיבוד.', 'path'],
+  ['קסדה היא…', 'מוצר', ['חומר טבעי', 'חומר מעובד', 'משאב טבע'], 'קסדה יוצרה לשימוש.', 'path'],
+  ['בתרשים ההחלטה: הדבר מקורו בטבע ולא עבר עיבוד. מהו?', 'חומר טבעי', ['חומר מעובד', 'מוצר', 'אנרגיה'], 'לא עבר עיבוד = חומר טבעי.', 'path'],
+  ['בתרשים ההחלטה: הדבר עבר עיבוד, אבל עדיין לא יוצר לשימוש. מהו?', 'חומר מעובד', ['חומר טבעי', 'מוצר', 'משאב טבע'], 'עבר עיבוד = חומר מעובד.', 'path'],
+  ['בתרשים ההחלטה: הדבר יוצר לשימוש. מהו?', 'מוצר', ['חומר טבעי', 'חומר מעובד', 'משאב טבע'], 'יוצר לשימוש = מוצר.', 'path'],
+  ['מה השאלה השנייה בתרשים ההחלטה, אחרי "האם מקורו בטבע?"', 'האם האדם עיבד אותו?', ['האם הוא מתחדש?', 'האם הוא יקר?', 'האם הוא נמצא במים?'], 'מקור ← עיבוד ← שימוש.', 'path'],
+  ['איזה שלב בא מיד אחרי "חומר טבעי" במסלול?', 'עיבוד', ['מוצר', 'חומר מעובד', 'שימוש'], 'חומר טבעי ← עיבוד ← חומר מעובד ← מוצר.', 'path'],
+  ['איזה שלב בא מיד לפני "מוצר" במסלול?', 'חומר מעובד', ['חומר טבעי', 'עיבוד', 'משאב טבע'], 'חומר טבעי ← עיבוד ← חומר מעובד ← מוצר.', 'path']
+];
+
+const PRAISE = ['נכון!', 'מעולה!', 'בול!', 'יפה מאוד!', 'אלוף!', 'בדיוק!', 'וואו, נכון!'];
+const OOPS = ['לא בדיוק.', 'כמעט!', 'לא נורא, עכשיו תזכור.', 'אופס.'];
+
+/* ---------- chain drawing ---------- */
+function chainHTML(parts) { // parts: [natural, processed, product]; null = missing
+  const cls = ['s1', 's2', 's3'];
+  return '<div class="chain">' + parts.map((p, i) =>
+    (i ? '<span class="arr">←</span>' : '') +
+    (p === null ? '<span class="step gap">?</span>' : `<span class="step ${cls[i]}">${ico(p)} ${esc(p)}</span>`)
+  ).join('') + '</div>';
+}
+$('#learn-chains').innerHTML = CHAINS.map(c => chainHTML([c[0], c[1], c[2].join(' / ')])).join('');
+
+/* ---------- trophies ---------- */
+const ACTS = [
+  ['cards', '🃏', 'כרטיסיות', 'best-cards'],
+  ['sort', '🗂️', 'ממיינים', 'best-sort'],
+  ['paths', '🔗', 'מסלולים', 'best-paths'],
+  ['quiz', '📝', 'מבחן', 'best-quiz']
+];
+const starsFor = pct => pct === 100 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+function drawTrophies() {
+  let all = true;
+  $('#trophies').innerHTML = ACTS.map(([id, icon, name, key]) => {
+    const best = store.get(key) || 0, s = starsFor(best);
+    if (s < 3) all = false;
+    return `<a class="trophy${s ? ' on' : ''}" href="#${id}"><span class="ico">${icon}</span><span class="nm">${name}</span>` +
+      `<span class="st" aria-label="${s} כוכבים">${'★'.repeat(s)}<span class="off">${'★'.repeat(3 - s)}</span></span></a>`;
+  }).join('');
+  $('#champ').hidden = !all;
+}
+function saveBest(key, pct) {
+  const prev = store.get(key) || 0;
+  if (pct > prev) store.set(key, pct);
+  drawTrophies();
+  return Math.max(prev, pct);
+}
+
+/* ---------- question runner (sort, paths, quiz) ---------- */
+function runner(el, makeList, key) {
+  let list, i, score, wrong, streak, best;
+  function start(l) { list = l || makeList(); i = 0; score = 0; wrong = []; streak = 0; best = 0; show(); }
+  function show() {
+    if (i >= list.length) return done();
+    const it = list[i];
+    const long = it.opts.some(o => o.length > 22);
+    el.innerHTML =
+      `<div class="prog"><div class="top"><span>שאלה ${i + 1} מתוך ${list.length}</span><span class="streak">${streak >= 2 ? '🔥 ' + streak + ' ברצף' : ''}</span></div>` +
+      `<div class="bar"><i style="width:${i / list.length * 100}%"></i></div></div>` +
+      `<p class="q">${esc(it.q)}</p>` + (it.html || '') +
+      `<div class="opts${long ? ' long' : ''}"></div><div class="fb" aria-live="polite"></div>`;
+    const box = $('.opts', el);
+    it.opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.type = 'button'; b.textContent = o;
+      b.onclick = () => pick(o, b);
+      box.appendChild(b);
+    });
+  }
+  function pick(o, b) {
+    const it = list[i], ok = o === it.a;
+    el.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.textContent === it.a) x.classList.add('right'); });
+    let head;
+    if (ok) {
+      score++; streak++; best = Math.max(best, streak);
+      const bonus = streak >= 3 ? 2 : 1; addXP(bonus);
+      if (streak >= 3 && streak % 3 === 0) { SND.streak(); head = `🔥 ${streak} ברצף! +${bonus}`; } else { SND.right(); head = `${pickOne(PRAISE)} +${bonus}`; }
+    } else { streak = 0; wrong.push(it); b.classList.add('wrong'); SND.wrong(); head = pickOne(OOPS); }
+    const fb = $('.fb', el);
+    fb.innerHTML = `<span><span class="${ok ? 'ok' : 'no'}">${head}</span> ${esc(it.why || '')}</span>` +
+      `<button class="btn" type="button">${i + 1 < list.length ? 'הבא' : 'לתוצאה'}</button>`;
+    const n = $('.btn', fb);
+    n.onclick = () => { i++; show(); };
+    n.focus();
+  }
+  function done() {
+    const pct = Math.round(score / list.length * 100);
+    const bestPct = saveBest(key, pct);
+    const stars = starsFor(pct);
+    const bonus = stars === 3 ? 10 : stars === 2 ? 5 : 0;
+    if (bonus) addXP(bonus);
+    if (stars === 3) { confetti(); SND.win(); } else if (stars === 2) SND.win();
+    const msg = pct === 100 ? 'מושלם! החומר הזה יושב אצלך חזק.' : pct >= 70 ? 'יפה מאוד. עוד סיבוב קטן וזה מושלם.' : 'התחלה טובה. כדאי לעבור שוב על "לומדים" ולנסות עוד פעם.';
+    el.innerHTML =
+      `<div class="score">${score} מתוך ${list.length}</div>` +
+      `<div class="stars" aria-label="${stars} כוכבים מתוך 3">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div>` +
+      `<p>${msg}</p>` +
+      `<p class="lead">הרצף הכי ארוך: ${best}${bonus ? ` · <span class="gain">בונוס +${bonus} ⭐</span>` : ''} · השיא שלך כאן: ${bestPct}%</p>` +
+      (wrong.length ? `<h3>כדאי לחזור על:</h3><ul class="miss">${wrong.map(w => `<li>${esc(w.label || w.q)} – <strong>${esc(w.a)}</strong></li>`).join('')}</ul>` : '') +
+      `<div class="row"><button class="btn" type="button" data-a="again">סיבוב חדש</button>` +
+      (wrong.length ? `<button class="btn ghost" type="button" data-a="wrong">רק מה שטעיתי</button>` : '') + `</div>`;
+    $('[data-a="again"]', el).onclick = () => start();
+    const w = $('[data-a="wrong"]', el);
+    if (w) { const again = wrong.slice(); w.onclick = () => start(shuffle(again)); }
+  }
+  start();
+}
+
+/* ---------- sort ---------- */
+function sortList(mode) {
+  const buckets = Object.keys(mode.groups), out = [];
+  buckets.forEach(b => mode.groups[b].forEach(name => out.push({
+    q: mode.ask, html: `<div class="item"><span class="ico">${ico(name)}</span>${esc(name)}</div>`, label: name,
+    opts: buckets, a: b, why: mode.why[b] || `${name} – ${b}.`
+  })));
+  return shuffle(out);
+}
+function initSort() {
+  const chips = $('#sort-chips');
+  let cur = store.get('sortMode') || SORTS[0].id;
+  if (!SORTS.some(m => m.id === cur)) cur = SORTS[0].id;
+  function draw() {
+    chips.innerHTML = '';
+    SORTS.forEach(m => {
+      const c = document.createElement('button');
+      c.className = 'chip'; c.type = 'button';
+      const s = starsFor(store.get('best-sort-' + m.id) || 0);
+      c.textContent = m.name + (s ? ' ' + '★'.repeat(s) : '');
+      c.setAttribute('aria-pressed', m.id === cur);
+      c.onclick = () => { cur = m.id; store.set('sortMode', cur); draw(); };
+      chips.appendChild(c);
+    });
+    const mode = SORTS.find(m => m.id === cur);
+    runner($('#sort-box'), () => sortList(mode), 'best-sort-' + mode.id);
+  }
+  draw();
+}
+// the "sort" trophy is the lowest of the four sorting games, so all four must be mastered
+const origSaveBest = saveBest;
+saveBest = function (key, pct) {
+  const r = origSaveBest(key, pct);
+  if (key.startsWith('best-sort-')) {
+    const min = Math.min(...SORTS.map(m => store.get('best-sort-' + m.id) || 0));
+    store.set('best-sort', min); drawTrophies();
+    const chips = $('#sort-chips'); if (chips.children.length) {
+      SORTS.forEach((m, idx) => { const s = starsFor(store.get('best-sort-' + m.id) || 0); chips.children[idx].textContent = m.name + (s ? ' ' + '★'.repeat(s) : ''); });
+    }
+  }
+  return r;
+};
+
+/* ---------- paths ---------- */
+function pathsList() {
+  const out = [];
+  CHAINS.forEach(c => {
+    const prod = pickOne(c[2]);
+    out.push({ q: 'איזה חומר מעובד חסר?', html: chainHTML([c[0], null, prod]), label: `${c[0]} ← ? ← ${prod}`,
+      opts: shuffle(CHAINS.map(x => x[1])), a: c[1], why: `מ${c[0]} מכינים ${c[1]}.` });
+    out.push({ q: 'מאיזה חומר טבעי זה התחיל?', html: chainHTML([null, c[1], prod]), label: `? ← ${c[1]} ← ${prod}`,
+      opts: shuffle(CHAINS.map(x => x[0])), a: c[0], why: `${c[1]} מכינים מ${c[0]}.` });
+    out.push({ q: 'איזה מוצר מתאים בסוף המסלול?', html: chainHTML([c[0], c[1], null]), label: `${c[0]} ← ${c[1]} ← ?`,
+      opts: shuffle(CHAINS.map(x => x === c ? prod : pickOne(x[2]))), a: prod, why: `מ${c[1]} מייצרים ${c[2].join(' או ')}.` });
+  });
+  return shuffle(out);
+}
+
+/* ---------- quiz ---------- */
+const TOPICS = ['def', 'where', 'life', 'renew', 'path'];
+let quizLen = store.get('quizLen') || 10;
+function quizList() {
+  // pick evenly across the five topics, then fill the rest at random
+  const byTopic = {}; TOPICS.forEach(t => byTopic[t] = shuffle(QUIZ.filter(r => r[4] === t)));
+  const picked = [], per = Math.floor(quizLen / TOPICS.length);
+  TOPICS.forEach(t => picked.push(...byTopic[t].splice(0, per)));
+  const rest = shuffle(TOPICS.flatMap(t => byTopic[t]));
+  while (picked.length < Math.min(quizLen, QUIZ.length)) picked.push(rest.shift());
+  return shuffle(picked).map(r => ({ q: r[0], a: r[1], opts: shuffle([r[1]].concat(r[2])), why: r[3] }));
+}
+function initQuiz() {
+  const chips = $('#quiz-chips');
+  function draw() {
+    chips.innerHTML = '';
+    [[10, 'סיבוב קצר · 10'], [20, 'סיבוב ארוך · 20'], [QUIZ.length, 'מרתון · ' + QUIZ.length]].forEach(([n, label]) => {
+      const c = document.createElement('button');
+      c.className = 'chip'; c.type = 'button'; c.textContent = label;
+      c.setAttribute('aria-pressed', n === quizLen);
+      c.onclick = () => { quizLen = n; store.set('quizLen', n); draw(); };
+      chips.appendChild(c);
+    });
+    runner($('#quiz-box'), quizList, 'best-quiz');
+  }
+  draw();
+}
+
+/* ---------- flashcards ---------- */
+function initCards() {
+  const chips = $('#deck-chips'), box = $('#cards-box');
+  let deckId = store.get('deck') || DECKS[0].id, queue, total, open, misses;
+  if (!DECKS.some(d => d.id === deckId)) deckId = DECKS[0].id;
+  function load() { const d = DECKS.find(x => x.id === deckId); queue = shuffle(d.cards); total = queue.length; open = false; misses = 0; }
+  function draw() {
+    chips.innerHTML = '';
+    DECKS.forEach(d => {
+      const c = document.createElement('button');
+      c.className = 'chip'; c.type = 'button'; c.textContent = d.name;
+      c.setAttribute('aria-pressed', d.id === deckId);
+      c.onclick = () => { deckId = d.id; store.set('deck', deckId); load(); draw(); };
+      chips.appendChild(c);
+    });
+    if (!queue.length) {
+      const pct = misses === 0 ? 100 : misses <= 2 ? 80 : 50;
+      saveBest('best-cards-' + deckId, pct);
+      const min = Math.min(...DECKS.map(d => store.get('best-cards-' + d.id) || 0));
+      store.set('best-cards', min); drawTrophies();
+      if (misses === 0) { confetti(); addXP(10); } SND.win();
+      box.innerHTML = `<div class="score">כל הכבוד!</div><p>ידעת את כל ${total} הכרטיסים${misses ? ` (${misses} חזרו לתור)` : ' בלי אף טעות! +10 ⭐'}.</p>` +
+        `<p class="lead">${min >= 100 ? 'שני הסטים הושלמו בלי טעויות. גביע!' : 'כדי לזכות בגביע הכרטיסיות: לסיים את שני הסטים בלי טעויות.'}</p>` +
+        `<div class="row"><button class="btn" type="button">שוב מההתחלה</button></div>`;
+      $('.btn', box).onclick = () => { load(); draw(); };
+      return;
+    }
+    const c = queue[0], known = total - queue.length;
+    box.innerHTML =
+      `<div class="prog"><span>ידעת ${known} מתוך ${total}</span><div class="bar"><i style="width:${known / total * 100}%"></i></div></div>` +
+      `<button class="card" type="button" id="flash-card">` +
+        (open
+          ? `<span class="hint">${esc(c[0])}</span><span class="ans">${esc(c[1])}</span>` + (c[2] ? `<span class="ex">לדוגמה: ${esc(c[2])}</span>` : '')
+          : `<span class="term">${esc(c[0])}</span><span class="hint">אמור את התשובה בקול, ואז לחץ כדי להפוך</span>`) +
+      `</button>` +
+      (open ? `<div class="row"><button class="btn" type="button" data-a="yes">ידעתי</button><button class="btn ghost" type="button" data-a="no">צריך עוד תרגול</button></div>` : '');
+    $('#flash-card').onclick = () => { open = !open; SND.flip(); draw(); };
+    if (open) {
+      $('[data-a="yes"]', box).onclick = () => { queue.shift(); open = false; addXP(1); SND.right(); draw(); };
+      $('[data-a="no"]', box).onclick = () => { queue.push(queue.shift()); open = false; misses++; draw(); };
+    }
+  }
+  load(); draw();
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ['learn', 'cards', 'sort', 'paths', 'quiz'];
+const started = {};
+const INIT = {
+  cards: initCards,
+  sort: initSort,
+  paths: () => runner($('#paths-box'), pathsList, 'best-paths'),
+  quiz: initQuiz
+};
+function route() {
+  let v = location.hash.slice(1);
+  if (!VIEWS.includes(v)) v = 'learn';
+  VIEWS.forEach(n => { $('#view-' + n).hidden = n !== v; });
+  document.querySelectorAll('nav a').forEach(a => {
+    if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (INIT[v] && !started[v]) { started[v] = true; INIT[v](); }
+  if (v === 'learn') drawTrophies();
+}
+drawTrophies();
+$('#quiz-count').textContent = QUIZ.length;
+window.addEventListener('hashchange', route);
+route();
+</script>
+
+</body>
+</html>
