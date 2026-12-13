@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימת חלל: חיבור וחיסור במאונך</title>
+<meta name="claude:search" content="משחק תרגול בעברית לחיבור וחיסור במאונך לכיתה ה׳, כולל פריטה דרך אפסים ומספרים גדולים. פותרים תרגילים ספרה אחר ספרה במשבצות, צוברים כוכבים ומטיסים חללית בין שלבים. A Hebrew space-themed math practice game for column addition and subtraction with regrouping across zeros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1033;--bg2:#1b1f5c;--ink:#f4f6ff;--mut:#aab1e6;--card:#fffdf5;--cardink:#1c2050;--line:#c9d6f2;--acc:#ffc93c;--ok:#2fbf71;--bad:#ef5350;--hint:#f57c00;--c:clamp(40px,8.5vw,58px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,#3a2a8a 0,transparent 60%),radial-gradient(900px 600px at 0 110%,#0e5a8a 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));background-attachment:fixed;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 28px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+<div class="wrap">
+
+<style>
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hdr h1{font-size:clamp(20px,4.6vw,30px);margin:0;font-weight:900;letter-spacing:.2px}
+.hdr h1 small{display:block;font-size:.5em;font-weight:500;color:var(--mut);margin-top:2px}
+.ib{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);font-size:20px}
+.ib:active{transform:scale(.94)}
+</style>
+<header class="hdr">
+  <h1>🚀 משימת חלל<small>חיבור וחיסור במאונך · כיתה ה׳</small></h1>
+  <button class="ib" id="snd" aria-label="צליל">🔊</button>
+</header>
+
+<!-- ============ HOME ============ -->
+<style>
+.total{display:inline-block;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;font-weight:700;margin-bottom:12px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lv{text-align:right;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.14);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;transition:transform .12s,background .12s}
+.lv:active{transform:scale(.97);background:rgba(255,255,255,.18)}
+.lv .em{font-size:40px;line-height:1}
+.lv b{display:block;font-size:19px}
+.lv span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.lv .st{font-size:16px;letter-spacing:2px;margin-top:6px;color:var(--acc)}
+.lv.exam{grid-column:1/-1;background:linear-gradient(120deg,rgba(255,201,60,.25),rgba(255,120,80,.2));border-color:rgba(255,201,60,.55)}
+.how{margin-top:16px;background:rgba(255,255,255,.07);border-radius:16px;padding:12px 16px;color:var(--mut);font-size:15px;line-height:1.6}
+.how b{color:var(--ink)}
+</style>
+<section id="home">
+  <div class="total" id="total">⭐ 0 כוכבים</div>
+  <div class="lvls" id="lvls"></div>
+  <div class="how"><b>איך משחקים?</b> בוחרים שלב, פותרים כל תרגיל ספרה אחר ספרה — מתחילים מימין, בטור היחידות. תשובה נכונה בניסיון ראשון שווה הכי הרבה נקודות. אפשר לסמן מעל המספר העליון את הפריטה, כמו במחברת ✏️. נתקעים? יש כפתור 💡 רמז.</div>
+</section>
+
+<!-- ============ PLAY ============ -->
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar .nm{flex:1;font-weight:700;font-size:17px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.track{direction:ltr;position:relative;height:38px;margin:2px 16px 10px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:rgba(255,255,255,.16)}
+.track i{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--acc);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.track .rk{position:absolute;top:50%;font-size:28px;transform:translate(-50%,-50%) rotate(45deg);transition:left .6s cubic-bezier(.3,1.4,.5,1)}
+.track .pl{position:absolute;right:-14px;top:50%;font-size:26px;transform:translateY(-50%)}
+.card{background:var(--card);color:var(--cardink);border-radius:22px;padding:14px 12px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
+.tip{font-size:14px;color:#5a6090;margin-bottom:6px;line-height:1.5}
+.grid{direction:ltr;display:inline-grid;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums}
+.grid>div,.grid>button{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*.58)}
+.grid .h{height:calc(var(--c)*.62);font-size:calc(var(--c)*.36);color:var(--hint);font-weight:900}
+.grid .n{background:transparent;border:1.5px dashed #aab4e0;border-radius:8px;margin:2px;width:calc(var(--c) - 4px);height:calc(var(--c)*.62 - 4px);font-size:calc(var(--c)*.36);color:#2a5bd7;font-weight:900}
+.grid .n.on{border-style:solid;border-color:#5661c9;background:#fff;box-shadow:0 0 0 3px rgba(86,97,201,.25)}
+.grid .pen{font-size:calc(var(--c)*.3)}
+.tip2{font-size:13px;color:#7a80a8;margin:-2px 0 6px}
+.grid .d{border:1px solid var(--line);margin:-.5px;position:relative}
+.grid .d.x{color:#9aa3c4}
+.grid .d.x::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:3px;background:var(--hint);transform:rotate(-20deg);border-radius:2px}
+.grid .op{font-size:calc(var(--c)*.6);color:#5661c9}
+.grid .ln{grid-column:1/-1;width:auto;height:4px;background:var(--cardink);border-radius:2px;margin:4px 0}
+.grid .a{background:#eef3ff;border:2px solid var(--line);border-radius:10px;margin:2px;width:calc(var(--c) - 4px);height:calc(var(--c) - 4px);color:var(--cardink);font-weight:900;transition:background .15s,border-color .15s,transform .15s}
+.grid .a.on{border-color:#5661c9;background:#fff;box-shadow:0 0 0 3px rgba(86,97,201,.25)}
+.grid .a.bad{border-color:var(--bad);background:#ffe9e8;color:#c62828}
+.grid .a.ok{border-color:var(--ok);background:#e3f8ec;color:#157a45}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.pop{animation:pp .4s}
+@keyframes pp{50%{transform:scale(1.18)}}
+.msg{min-height:28px;margin-top:8px;font-weight:700;font-size:17px}
+.msg.g{color:#157a45}.msg.r{color:#c62828}
+.chk{font-size:15px;color:#5a6090;min-height:22px;font-variant-numeric:tabular-nums}
+.chk bdi{direction:ltr;unicode-bidi:isolate;display:inline-block;margin-right:6px}
+.act{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:54px;border-radius:16px;font-weight:900;font-size:19px;background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.97)}
+.btn.go{flex:2;background:var(--acc);color:#3a2a00;box-shadow:0 5px 0 #c9931a}
+.btn.go:active{box-shadow:0 2px 0 #c9931a;transform:translateY(3px)}
+.btn.sm{flex:0 0 64px}
+.btn.rv{background:rgba(239,83,80,.25);font-size:15px}
+.pad{direction:ltr;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.pad button{height:56px;border-radius:16px;background:#fff;color:var(--cardink);font-size:26px;font-weight:900;box-shadow:0 4px 0 #b9c0e6}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9c0e6}
+</style>
+<section id="play" class="hide">
+  <div class="bar">
+    <button class="ib" id="back" aria-label="חזרה">🏠</button>
+    <div class="nm" id="lvname"></div>
+    <div class="pill" id="streak">🔥 0</div>
+    <div class="pill" id="qn">1/5</div>
+  </div>
+  <div class="track"><i id="fill"></i><span class="pl" id="planet">🪐</span><span class="rk" id="rk">🚀</span></div>
+  <div class="card" id="card">
+    <div class="tip" id="tip"></div>
+    <div class="tip2">✏️ אפשר לסמן למעלה: נוגעים במשבצת המקווקוות שמעל הספרה וכותבים את הפריטה או את מה שעובר</div>
+    <div class="grid" id="grid"></div>
+    <div class="msg" id="msg"></div>
+    <div class="chk" id="chk"></div>
+  </div>
+  <div class="act">
+    <button class="btn sm" id="del" aria-label="מחיקה">⌫</button>
+    <button class="btn" id="hint">💡 רמז</button>
+    <button class="btn rv hide" id="reveal">הצגת הפתרון</button>
+    <button class="btn go" id="go">בדיקה ✔</button>
+  </div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<!-- ============ DONE ============ -->
+<style>
+.done{text-align:center;padding-top:6vh}
+.done .big{font-size:84px;line-height:1}
+.done h2{font-size:34px;margin:12px 0 4px}
+.done .stars{font-size:54px;letter-spacing:8px;margin:10px 0}
+.done .stars span{display:inline-block;opacity:.22;filter:grayscale(1)}
+.done .stars span.on{opacity:1;filter:none;animation:pp .5s both}
+.done .stars span.on:nth-child(2){animation-delay:.25s}.done .stars span.on:nth-child(3){animation-delay:.5s}
+.done p{color:var(--mut);font-size:18px;margin:6px 0 22px}
+.done .act{max-width:460px;margin:0 auto}
+</style>
+<section id="done" class="hide done">
+  <div class="big" id="dEm">🏆</div>
+  <h2 id="dT"></h2>
+  <div class="stars" id="dS"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <p id="dP"></p>
+  <div class="act">
+    <button class="btn" id="dHome">🏠 לכל השלבים</button>
+    <button class="btn go" id="dAgain">שוב! 🚀</button>
+  </div>
+</section>
+</div>
+
+<script>
+//LOGIC-START
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[rnd(0,a.length-1)]}
+function digs(n){return String(n).split('').reverse().map(Number)} // index 0 = units
+function carries(a,b){var x=digs(a),y=digs(b),c=0,k=0;for(var i=0;i<Math.max(x.length,y.length);i++){c=((x[i]||0)+(y[i]||0)+c)>=10?1:0;k+=c}return k}
+// regrouped top row for a-b: returns array by place (0=units) after all borrowing
+function regroup(a,b){var t=digs(a),y=digs(b),n=0;for(var i=0;i<t.length;i++){if(t[i]<(y[i]||0)){n++;t[i]+=10;var j=i+1;while(t[j]===0){t[j]=9;j++}t[j]--}}return {t:t,n:n}}
+function carryRow(a,b){var x=digs(a),y=digs(b),c=0,r=[];for(var i=0;i<Math.max(x.length,y.length);i++){c=((x[i]||0)+(y[i]||0)+c)>=10?1:0;if(c)r[i+1]=1}return r}
+// bottom number smaller than top; force[p]=true -> bottom digit at place p larger than top's
+function bottomFor(top,force){var t=digs(top),n=t.length,lead=t[n-1];var m=(lead===1||Math.random()<.35)?n-1:n;var d=[];for(var i=0;i<m;i++)d[i]=rnd(0,9);d[m-1]=m===n?rnd(1,lead-1):rnd(1,9);(force||[]).forEach(function(p){d[p]=rnd(t[p]+1,9)});return Number(d.slice().reverse().join(''))}
+function genAdd(){for(;;){var a=rnd(0,1)?rnd(1000,9999):rnd(10000,99999),b=rnd(1000,9999);if(carries(a,b)>=2)return{op:'+',a:a,b:b,ans:a+b}}}
+function genBorrow(){for(;;){var n=rnd(4,5),s='';for(var i=0;i<n;i++)s+=rnd(i?1:2,9);var a=Number(s),b=bottomFor(a);if(regroup(a,b).n>=2)return{op:'-',a:a,b:b,ans:a-b}}}
+function genZeros(k){var n=rnd(4,5),t=[];for(var i=0;i<n;i++)t[i]=rnd(1,9);t[n-1]=rnd(2,9);var p=rnd(1,n-1-k);for(var z=0;z<k;z++)t[p+z]=0;t[p-1]=rnd(1,8);var a=Number(t.slice().reverse().join(''));var b=bottomFor(a,[p-1]);return{op:'-',a:a,b:b,ans:a-b}}
+function genBig(){var tpl=pick(['X000X','X0000','X0X00X','X00000','X0X0X','X00X0X','X000X0','X0000X']);var s='';for(var i=0;i<tpl.length;i++){var last=i===tpl.length-1;s+=tpl[i]==='0'?0:(i===0?(Math.random()<.2?1:rnd(2,9)):(last?rnd(1,8):rnd(1,9)))}var a=Number(s),b=bottomFor(a,[0]);return{op:'-',a:a,b:b,ans:a-b}}
+var LEVELS=[
+ {id:'add',em:'🌍',nm:'המראה',sub:'חיבור במאונך',pl:'🌙',gen:function(){return genAdd()},n:5,tip:'מתחילים מימין, בטור היחידות. לא לשכוח את מה שעובר לטור הבא!'},
+ {id:'bor',em:'🌙',nm:'הירח',sub:'חיסור עם פריטה',pl:'🔴',gen:function(){return genBorrow()},n:5,tip:'מתחילים מימין. אם אין מספיק — פורטים מהטור שמשמאל.'},
+ {id:'z1',em:'🔴',nm:'מאדים',sub:'פריטה דרך אפס אחד',pl:'🪐',gen:function(){return genZeros(1)},n:5,tip:'יש אפס בדרך? פורטים קודם מהטור שלפניו, והאפס הופך ל־9.'},
+ {id:'z2',em:'🪐',nm:'שבתאי',sub:'פריטה דרך שני אפסים',pl:'🌌',gen:function(){return genZeros(2)},n:5,tip:'אלף אחד = 10 מאות ← מאה אחת = 10 עשרות ← עשרת אחת = 10 יחידות.'},
+ {id:'big',em:'🌌',nm:'הגלקסיה',sub:'אתגר: מספרים גדולים',pl:'👽',gen:function(){return genBig()},n:5,tip:'הרבה אפסים? פורטים צעד אחרי צעד, עד שמגיעים ליחידות.'},
+ {id:'exam',em:'🏆',nm:'מבחן אימון',sub:'12 תרגילים, בדיוק כמו בדף העבודה',pl:'🏆',n:12,exam:true,tip:'מתחילים מימין, בטור היחידות. כל ספרה במשבצת משלה.',
+  gen:function(i){return i<2?genAdd():i<3?genBorrow():i<6?genZeros(1):i<9?genZeros(2):genBig()}}
+];
+function grade(cells,ans){var cols=cells.length,e=String(ans).padStart(cols,' ').split('');return cells.map(function(v,i){return e[i]===' '?(v===''||v==='0'):v===e[i]})}
+//LOGIC-END
+
+var $=function(id){return document.getElementById(id)};
+var KEY='mivtza-heshbon-v1',save={stars:{},mute:false};
+try{var raw=localStorage.getItem(KEY);if(raw)save=Object.assign(save,JSON.parse(raw))}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+var G=null; // game state
+
+/* ---------- sound ---------- */
+var AC=null;
+function tone(f,t,d,type){if(save.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
+function sOk(){tone(660,0,.12);tone(880,.1,.12);tone(1320,.2,.2)}
+function sBad(){tone(200,0,.2,'square')}
+function sTap(){tone(520,0,.04,'triangle')}
+function sWin(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,i*.12,.25)})}
+$('snd').onclick=function(){save.mute=!save.mute;persist();this.textContent=save.mute?'🔇':'🔊';sTap()};
+$('snd').textContent=save.mute?'🔇':'🔊';
+
+/* ---------- confetti ---------- */
+var cv=$('fx'),cx=cv.getContext('2d'),parts=[],raf=0;
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function boom(n){if(still)return;cv.width=innerWidth;cv.height=innerHeight;var cols=['#ffc93c','#ff6b6b','#4dd0e1','#81c784','#ba68c8','#fff'];for(var i=0;i<n;i++)parts.push({x:innerWidth/2+rnd(-80,80),y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:rnd(6,12),c:pick(cols),r:Math.random()*6,l:rnd(60,110)});if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(function(p){return p.l-->0&&p.y<cv.height+20});parts.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+/* ---------- screens ---------- */
+function show(id){['home','play','done'].forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0)}
+function starStr(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n)}
+function home(){var tot=0,h='';LEVELS.forEach(function(L,i){var s=save.stars[L.id]||0;tot+=s;h+='<button class="lv'+(L.exam?' exam':'')+'" data-i="'+i+'"><span class="em">'+L.em+'</span><span><b>'+L.nm+'</b><span>'+L.sub+'</span><span class="st">'+starStr(s)+'</span></span></button>'});$('lvls').innerHTML=h;$('total').textContent='⭐ '+tot+' מתוך '+LEVELS.length*3+' כוכבים';show('home')}
+$('lvls').onclick=function(e){var b=e.target.closest('.lv');if(b){sTap();start(+b.dataset.i)}};
+$('back').onclick=function(){sTap();home()};
+$('dHome').onclick=function(){sTap();home()};
+$('dAgain').onclick=function(){sTap();start(G.li)};
+
+function start(li){var L=LEVELS[li];G={li:li,L:L,qi:0,score:0,streak:0};$('lvname').textContent=L.em+' '+L.nm+' · '+L.sub;$('planet').textContent=L.pl;$('tip').textContent=L.tip;show('play');ask()}
+function progress(){var p=G.qi/G.L.n*100;$('fill').style.width=p+'%';$('rk').style.left=p+'%';$('qn').textContent=Math.min(G.qi+1,G.L.n)+'/'+G.L.n;$('streak').textContent='🔥 '+G.streak}
+function ask(){var q=G.L.gen(G.qi);q.cols=q.op==='+'?String(q.ans).length:String(q.a).length;if(q.op==='+')q.cols=Math.max(q.cols,String(q.a).length+1);G.q=q;G.cells=[];for(var i=0;i<q.cols;i++)G.cells.push('');G.marks=null;G.active=q.cols-1;G.row='a';G.notes=G.cells.map(function(){return ''});G.tries=0;G.hinted=false;G.solved=false;$('msg').textContent='';$('msg').className='msg';$('chk').textContent='';$('go').textContent='בדיקה ✔';$('reveal').classList.add('hide');$('hint').classList.remove('hide');progress();draw()}
+
+function draw(){var q=G.q,c=q.cols,h='',i;var A=String(q.a).padStart(c,' '),B=String(q.b).padStart(c,' ');
+ var hr=[],strike=[];
+ if(G.hinted){if(q.op==='-'){var o=digs(q.a),w=regroup(q.a,q.b).t;for(i=0;i<o.length;i++)if(w[i]!==o[i]){hr[c-1-i]=w[i];strike[c-1-i]=1}}else{var cr=carryRow(q.a,q.b);for(i=0;i<cr.length;i++)if(cr[i])hr[c-1-i]=1}}
+ h+='<div class="h pen">'+(G.hinted?'💡':'✏️')+'</div>';for(i=0;i<c;i++){if(G.hinted)h+='<div class="h">'+(hr[i]===undefined?'':hr[i])+'</div>';else{h+='<button class="n'+(G.row==='n'&&i===G.active&&!G.solved?' on':'')+'" data-n="'+i+'">'+G.notes[i]+'</button>';if(q.op==='-'&&G.notes[i]!=='')strike[i]=1}}
+ h+='<div></div>';for(i=0;i<c;i++)h+=A[i]===' '?'<div></div>':'<div class="d'+(strike[i]?' x':'')+'">'+A[i]+'</div>';
+ h+='<div class="op">'+(q.op==='+'?'+':'−')+'</div>';for(i=0;i<c;i++)h+=B[i]===' '?'<div></div>':'<div class="d">'+B[i]+'</div>';
+ h+='<div class="ln"></div>';
+ h+='<div></div>';for(i=0;i<c;i++){var cl='a';if(G.solved)cl+=' ok';else{if(G.marks&&G.marks[i]===false)cl+=' bad';if(i===G.active&&G.row==='a')cl+=' on'}h+='<button class="'+cl+'" data-c="'+i+'">'+G.cells[i]+'</button>'}
+ var g=$('grid');g.style.gridTemplateColumns='repeat('+(c+1)+',var(--c))';g.innerHTML=h}
+$('grid').onclick=function(e){if(G.solved)return;var b=e.target.closest('.a'),n=e.target.closest('.n');if(b){G.row='a';G.active=+b.dataset.c;draw()}else if(n){G.row='n';G.active=+n.dataset.n;draw()}};
+
+/* ---------- input ---------- */
+var pad='';[1,2,3,4,5,6,7,8,9,0].forEach(function(n){pad+='<button data-n="'+n+'">'+n+'</button>'});$('pad').innerHTML=pad;
+$('pad').onclick=function(e){var b=e.target.closest('button');if(b)type(b.dataset.n)};
+function type(n){if(!G||G.solved)return;sTap();if(G.row==='n'){var v=G.notes[G.active];G.notes[G.active]=(v.length>=2?'':v)+n;draw();return}G.cells[G.active]=String(n);if(G.marks)G.marks[G.active]=true;G.active=Math.max(0,G.active-1);draw()}
+function del(){if(!G||G.solved)return;sTap();if(G.row==='n'){G.notes[G.active]=G.notes[G.active].slice(0,-1);draw();return}if(G.cells[G.active]==='' && G.active<G.q.cols-1)G.active++;G.cells[G.active]='';if(G.marks)G.marks[G.active]=true;draw()}
+$('del').onclick=del;
+document.addEventListener('keydown',function(e){if(!G||$('play').classList.contains('hide'))return;if(/^[0-9]$/.test(e.key))type(e.key);else if(e.key==='Backspace'){e.preventDefault();del()}else if(e.key==='Enter')$('go').click();else if(e.key==='ArrowLeft'&&!G.solved){G.active=Math.max(0,G.active-1);draw()}else if(e.key==='ArrowRight'&&!G.solved){G.active=Math.min(G.q.cols-1,G.active+1);draw()}});
+
+$('hint').onclick=function(){if(G.solved||G.hinted)return;sTap();G.hinted=true;G.row='a';draw();say(G.q.op==='-'?'💡 בכתום: כך נראה המספר העליון אחרי הפריטה':'💡 בכתום: מה שעובר לטור הבא','')};
+function say(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function fx(id,cls){var el=$(id);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+
+$('go').onclick=function(){
+ if(G.solved){G.qi++;if(G.qi>=G.L.n)finish();else ask();return}
+ if(G.cells.every(function(v){return v===''})){say('קודם כותבים תשובה במשבצות 🙂','r');fx('card','shake');return}
+ var m=grade(G.cells,G.q.ans);
+ if(m.every(Boolean)){var pts=G.tries===0&&!G.hinted?3:(G.tries<=1?2:1);solved(pts,true)}
+ else{G.tries++;G.streak=0;G.marks=m;G.row='a';for(var i=G.q.cols-1;i>=0;i--)if(!m[i]){G.active=i;break}sBad();fx('card','shake');say(pick(['כמעט! המשבצות האדומות צריכות תיקון','עוד רגע שם! לבדוק שוב את האדומות','לא נורא — מתקנים את האדומות ומנסים שוב']),'r');if(G.tries>=2)$('reveal').classList.remove('hide');progress();draw()}
+};
+$('reveal').onclick=function(){if(G.solved)return;G.cells=String(G.q.ans).padStart(G.q.cols,' ').split('').map(function(x){return x===' '?'':x});G.hinted=true;solved(0,false)};
+function solved(pts,won){var q=G.q;G.solved=true;G.score+=pts;G.marks=null;$('reveal').classList.add('hide');$('hint').classList.add('hide');
+ if(won){G.streak++;sOk();fx('card','pop');boom(pts===3?50:20);say(pick(['מעולה!','בול!','כל הכבוד!','מדויק!','איזה יופי!','פגז!'])+' +'+pts+' ⭐'+(G.streak>=3?'  🔥 רצף של '+G.streak:''),'g')}
+ else say('זה הפתרון. כדאי לעבור עליו ספרה אחר ספרה 👀','');
+ var f=function(n){return n.toLocaleString('en-US')};
+ $('chk').innerHTML=q.op==='-'?'<b>בדיקה:</b><bdi dir="ltr">'+f(q.ans)+' + '+f(q.b)+' = '+f(q.a)+' ✓</bdi>':'';
+ $('go').textContent=G.qi+1>=G.L.n?'סיום 🏁':'הבא ◀';
+ var p=(G.qi+1)/G.L.n*100;$('fill').style.width=p+'%';$('rk').style.left=p+'%';$('streak').textContent='🔥 '+G.streak;draw()}
+
+function finish(){var max=G.L.n*3,r=G.score/max,st=r>=.85?3:r>=.6?2:1;if(st>(save.stars[G.L.id]||0)){save.stars[G.L.id]=st;persist()}
+ $('dEm').textContent=st===3?'🏆':st===2?'🚀':'💪';
+ $('dT').textContent=st===3?'משימה הושלמה בהצטיינות!':st===2?'נחיתה מוצלחת!':'הגענו! שווה עוד סיבוב';
+ $('dP').textContent=G.score+' מתוך '+max+' נקודות · '+G.L.nm+' ('+G.L.sub+')';
+ [].forEach.call($('dS').children,function(s,i){s.className='';void s.offsetWidth;s.className=i<st?'on':''});
+ show('done');sWin();boom(st*60)}
+
+home();
+</script>
+</body>
+</html>
