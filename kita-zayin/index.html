@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המבחן בכיס: מתמטיקה כיתה ז׳</title>
+<meta name="claude:search" content="משחק תרגול בעברית למבחן במתמטיקה לכיתה ז׳: מספרים מכוונים (שליליים, נגדיים, ערך מוחלט, חיבור, חיסור, השמטת סוגריים, כפל), מערכת צירים וארבעת הרביעים, זוויות וסכום זוויות במשולש. עונים על שאלות שנוצרות מחדש בכל סיבוב, מקבלים הסבר לכל תשובה וצוברים מדליות. A Hebrew 7th-grade math quiz game on signed numbers, the coordinate plane and angles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10131f;--bg2:#1d1436;--ink:#f5f6ff;--mut:#a9aed6;--card:#ffffff;--cardink:#1d2142;--line:#d9def5;--acc:#ff4f9a;--acc2:#27d3c3;--ok:#18a868;--bad:#e5484d;--c:56px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% -10%,rgba(255,79,154,.28) 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(39,211,195,.22) 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));background-attachment:fixed;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.wrap{max-width:780px;margin:0 auto;padding:12px 14px 30px}
+.hide{display:none!important}
+.m{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.15;margin:0 2px}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+<div class="wrap">
+
+<style>
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hdr h1{font-size:clamp(21px,4.8vw,30px);margin:0;font-weight:900}
+.hdr h1 small{display:block;font-size:.5em;font-weight:500;color:var(--mut);margin-top:2px}
+.ib{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);font-size:20px;flex:none}
+.ib:active{transform:scale(.94)}
+</style>
+<header class="hdr">
+  <h1>🎯 המבחן בכיס<small>מתמטיקה כיתה ז׳ · מספרים מכוונים, מערכת צירים, זוויות</small></h1>
+  <button class="ib" id="snd" aria-label="צליל">🔊</button>
+</header>
+
+<!-- ============ HOME ============ -->
+<style>
+.total{display:inline-block;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;font-weight:700;margin-bottom:10px}
+.sec{font-weight:700;color:var(--mut);margin:14px 2px 8px;font-size:15px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.lv{text-align:right;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.13);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;transition:transform .12s,background .12s}
+.lv:active{transform:scale(.97);background:rgba(255,255,255,.18)}
+.lv .em{font-size:32px;line-height:1;flex:none}
+.lv b{display:block;font-size:17px}
+.lv .st{display:block;font-size:13px;margin-top:3px;color:var(--mut)}
+.lv.exam{grid-column:1/-1;background:linear-gradient(120deg,rgba(255,79,154,.3),rgba(39,211,195,.22));border-color:rgba(255,79,154,.6)}
+.how{margin-top:16px;background:rgba(255,255,255,.07);border-radius:16px;padding:12px 16px;color:var(--mut);font-size:15px;line-height:1.6}
+.how b{color:var(--ink)}
+</style>
+<section id="home">
+  <div class="total" id="total"></div>
+  <div id="lvls"></div>
+  <div class="how"><b>איך זה עובד?</b> בוחרים נושא ועונים על 8 שאלות. השאלות מתחלפות בכל סיבוב, ואחרי כל תשובה מופיע הסבר קצר. 90% ומעלה = מדליית זהב 🥇. בסוף כדאי לנסות את מבחן האימון, שמערבב את כל הנושאים.</div>
+</section>
+
+<!-- ============ PLAY ============ -->
+<style>
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar .nm{flex:1;font-weight:700;font-size:16px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.prog{height:10px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:5px;transition:width .5s}
+.card{background:var(--card);color:var(--cardink);border-radius:22px;padding:14px 14px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+details.rule{background:#f3f5ff;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6;color:#454a78;margin-bottom:10px}
+details.rule summary{font-weight:700;cursor:pointer;color:#5a3fd6}
+.q{font-size:clamp(19px,4.4vw,24px);font-weight:700;line-height:1.5;text-align:center;margin:6px 0 8px}
+.q .m{font-size:1.12em}
+.fig{direction:ltr;text-align:center}
+.fig svg{max-width:100%;height:auto;touch-action:manipulation}
+.note{font-size:12px;color:#8a8fb5;text-align:center}
+.ansbox{direction:ltr;margin:8px auto 0;width:min(260px,80%);height:60px;border-radius:14px;border:3px solid #5a3fd6;background:#f7f6ff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+.ansbox.ok{border-color:var(--ok);background:#e6f8ef;color:#0d7a4a}.ansbox.bad{border-color:var(--bad);background:#ffecec;color:#b3261e}
+.ansbox .ph{color:#b9bde0;font-weight:500;font-size:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{min-height:58px;border-radius:14px;background:#f1f3ff;border:2px solid var(--line);font-size:20px;font-weight:700;color:var(--cardink);padding:8px}
+.opt:active{transform:scale(.97)}
+.opt.ok{border-color:var(--ok);background:#e6f8ef;color:#0d7a4a}.opt.bad{border-color:var(--bad);background:#ffecec;color:#b3261e}
+.fb{margin-top:12px;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.6}
+.fb b{display:block;font-size:18px}
+.fb.g{background:#e6f8ef;color:#0b5e3a}.fb.r{background:#ffecec;color:#8c1d18}.fb.w{background:#fff6dd;color:#7a5600}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.pop{animation:pp .4s}
+@keyframes pp{50%{transform:scale(1.04)}}
+.act{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:54px;border-radius:16px;font-weight:900;font-size:19px;background:rgba(255,255,255,.14)}
+.btn.go{background:var(--acc);color:#fff;box-shadow:0 5px 0 #b82468}
+.btn.go:active{box-shadow:0 2px 0 #b82468;transform:translateY(3px)}
+.pad{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pad button{height:54px;border-radius:14px;background:#fff;color:var(--cardink);font-size:24px;font-weight:900;box-shadow:0 4px 0 #b9bfe6}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9bfe6}
+.pad .fn{background:#dfe3ff}
+.pad .w2{grid-column:span 2}
+</style>
+<section id="play" class="hide">
+  <div class="bar">
+    <button class="ib" id="back" aria-label="חזרה">🏠</button>
+    <div class="nm" id="lvname"></div>
+    <div class="pill" id="streak">🔥 0</div>
+    <div class="pill" id="qn">1/8</div>
+  </div>
+  <div class="prog"><i id="fill"></i></div>
+  <div class="card" id="card">
+    <details class="rule" id="rule"><summary>💡 תזכורת</summary><div id="ruleT"></div></details>
+    <div class="q" id="q"></div>
+    <div class="fig" id="fig"></div>
+    <div id="inp"></div>
+    <div id="fb"></div>
+  </div>
+  <div class="act"><button class="btn go" id="go">בדיקה ✔</button></div>
+  <div class="pad hide" id="pad"></div>
+</section>
+
+<!-- ============ DONE ============ -->
+<style>
+.done{text-align:center;padding-top:6vh}
+.done .big{font-size:96px;line-height:1}
+.done h2{font-size:32px;margin:12px 0 4px}
+.done .pct{font-size:54px;font-weight:900;color:var(--acc2)}
+.done p{color:var(--mut);font-size:18px;margin:6px 0 22px}
+.done .act{max-width:460px;margin:0 auto}
+</style>
+<section id="done" class="hide done">
+  <div class="big" id="dEm">🥇</div>
+  <h2 id="dT"></h2>
+  <div class="pct" id="dPct"></div>
+  <p id="dP"></p>
+  <div class="act">
+    <button class="btn" id="dHome">🏠 לכל הנושאים</button>
+    <button class="btn go" id="dAgain">עוד סיבוב 🔁</button>
+  </div>
+</section>
+</div>
+
+<script>
+//LOGIC-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function nz(a,b){var v;do{v=ri(a,b)}while(v===0);return v}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=ri(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+function r2(n){return Math.round(n*100)/100}
+function f(n){n=r2(n);return (n<0?'−':'')+Math.abs(n)}
+function p(n){n=r2(n);return '('+(n<0?'−':'+')+Math.abs(n)+')'}
+function pm(n){n=r2(n);return n<0?'(−'+Math.abs(n)+')':String(n)}
+function M(s){return '<span class="m" dir="ltr">'+s+'</span>'}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
+function fr(n,d){var g=gcd(n,d);n/=g;d/=g;if(d===1)return f(n);return (n<0?'−':'')+'<span class="fr"><i>'+Math.abs(n)+'</i><i>'+d+'</i></span>'}
+function frp(n,d){return '('+(n<0?'−':'+')+fr(Math.abs(n),d)+')'}
+function num(q,ans,ex,o){o=o||{};return{t:'num',q:q,ans:r2(ans),ex:ex,fig:o.fig||'',unit:o.unit||''}}
+function mc(q,good,bad,ex,o){o=o||{};var opts=[good];bad.forEach(function(b){if(opts.indexOf(b)<0)opts.push(b)});opts=o.keep?o.keep.slice():shuf(opts.slice(0,4));return{t:'mc',q:q,opts:opts,ans:opts.indexOf(good),ex:ex,fig:o.fig||'',one:!!o.one}}
+function deg(n){return f(n)+'°'}
+
+/* ---------- figures (SVG strings) ---------- */
+var INK='#1d2142',PK='#ff4f9a',TL='#0fa99b';
+function numline(v){var s='<svg viewBox="0 0 330 70" width="330"><line x1="8" y1="34" x2="322" y2="34" stroke="'+INK+'" stroke-width="2"/><path d="M322 34l-8-5v10zM8 34l8-5v10z" fill="'+INK+'"/>';
+ for(var i=-6;i<=6;i++){var x=165+i*24;s+='<line x1="'+x+'" y1="27" x2="'+x+'" y2="41" stroke="'+INK+'" stroke-width="1.5"/>';if(i===0||i===1)s+='<text x="'+x+'" y="58" font-size="14" text-anchor="middle" fill="'+INK+'">'+i+'</text>'}
+ var px=165+v*24;return s+'<circle cx="'+px+'" cy="34" r="6" fill="'+PK+'"/><text x="'+px+'" y="18" font-size="15" font-weight="700" text-anchor="middle" fill="'+PK+'">A</text></svg>'}
+function plane(o){o=o||{};var U=22,C=150,s='<svg id="pl" viewBox="0 0 300 300" width="300">',i;
+ for(i=-6;i<=6;i++){var t=C+i*U;s+='<line x1="'+t+'" y1="14" x2="'+t+'" y2="286" stroke="#e3e7fb"/><line x1="14" y1="'+t+'" x2="286" y2="'+t+'" stroke="#e3e7fb"/>'}
+ s+='<line x1="8" y1="150" x2="292" y2="150" stroke="'+INK+'" stroke-width="1.8"/><line x1="150" y1="8" x2="150" y2="292" stroke="'+INK+'" stroke-width="1.8"/><path d="M292 150l-8-4v8zM150 8l-4 8h8z" fill="'+INK+'"/><text x="289" y="166" font-size="11" font-style="italic" fill="'+INK+'">x</text><text x="158" y="15" font-size="11" font-style="italic" fill="'+INK+'">y</text>';
+ for(i=-6;i<=6;i++){if(!i)continue;s+='<text x="'+(C+i*U)+'" y="162" font-size="8.5" text-anchor="middle" fill="#6a709c">'+i+'</text><text x="144" y="'+(C-i*U+3)+'" font-size="8.5" text-anchor="end" fill="#6a709c">'+i+'</text>'}
+ if(o.poly)s+='<polygon points="'+o.poly.map(function(q){return (C+q[0]*U)+','+(C-q[1]*U)}).join(' ')+'" fill="rgba(39,211,195,.25)" stroke="'+TL+'" stroke-width="2.5"/>';
+ (o.pts||[]).forEach(function(q){var x=C+q.x*U,y=C-q.y*U;s+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+(q.c||PK)+'"/>';if(q.l)s+='<text x="'+(x+(q.dx||8))+'" y="'+(y-(q.dy||7))+'" font-size="14" font-weight="700" fill="'+(q.c||PK)+'">'+q.l+'</text>'});
+ return s+'</svg>'}
+function pol(cx,cy,r,a){a=a*Math.PI/180;return[cx+r*Math.cos(a),cy-r*Math.sin(a)]}
+function lbl(cx,cy,r,a,t,c){var q=pol(cx,cy,r,a);return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+5).toFixed(1)+'" font-size="15" font-weight="700" text-anchor="middle" fill="'+(c||INK)+'">'+t+'</text>'}
+// straight line + ray: given angle a on the right, "?" on the left (adjacent angles)
+function figAdj(a){var e=pol(165,120,100,a);return '<svg viewBox="0 0 330 140" width="330"><line x1="30" y1="120" x2="300" y2="120" stroke="'+INK+'" stroke-width="2.5"/><line x1="165" y1="120" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="'+INK+'" stroke-width="2.5"/><circle cx="165" cy="120" r="3.5" fill="'+INK+'"/>'+lbl(165,112,44,a/2,a+'°',TL)+lbl(165,112,44,(a+180)/2,'?',PK)+'</svg>'}
+// two crossing lines: given a; "?" at the vertical (opp=true) or adjacent position
+function figX(a,opp){var e1=pol(165,100,95,a),e2=pol(165,100,95,a+180);return '<svg viewBox="0 0 330 200" width="330"><line x1="50" y1="100" x2="280" y2="100" stroke="'+INK+'" stroke-width="2.5"/><line x1="'+e1[0].toFixed(1)+'" y1="'+e1[1].toFixed(1)+'" x2="'+e2[0].toFixed(1)+'" y2="'+e2[1].toFixed(1)+'" stroke="'+INK+'" stroke-width="2.5"/><circle cx="165" cy="100" r="3.5" fill="'+INK+'"/>'+lbl(165,100,48,a/2,a+'°',TL)+lbl(165,100,48,opp?a/2+180:(a+180)/2,'?',PK)+'</svg>'}
+// triangle with angles A (left), B (right), C (top) and a label for each
+function figTri(A,B,C,L){var ra=Math.PI/180,b=Math.sin(B*ra)/Math.sin(C*ra),P=[[0,0],[1,0],[b*Math.cos(A*ra),b*Math.sin(A*ra)]];
+ var xs=P.map(function(q){return q[0]}),ys=P.map(function(q){return q[1]}),mnx=Math.min.apply(0,xs),mxx=Math.max.apply(0,xs),mxy=Math.max.apply(0,ys);
+ var sc=Math.min(250/(mxx-mnx),130/mxy),ox=165-(mnx+mxx)/2*sc,oy=165;P=P.map(function(q){return[ox+q[0]*sc,oy-q[1]*sc]});
+ var gx=(P[0][0]+P[1][0]+P[2][0])/3,gy=(P[0][1]+P[1][1]+P[2][1])/3,s='<svg viewBox="0 0 330 185" width="330"><polygon points="'+P.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')+'" fill="rgba(39,211,195,.14)" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/>';
+ P.forEach(function(q,i){var x=q[0]+(gx-q[0])*.34,y=q[1]+(gy-q[1])*.34;s+='<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" font-size="14" font-weight="700" text-anchor="middle" fill="'+(L[i]==='?'?PK:TL)+'">'+L[i]+'</text>'});return s+'</svg>'}
+
+/* ---------- 1. negative numbers ---------- */
+var G1=[
+function(){var a=ri(-15,15),b;do{b=ri(-15,15)}while(b===a);if(a>0&&b>0)b=-b;if(ri(0,1))a+=.5;var big=Math.max(a,b),sm=Math.min(a,b);return mc('איזה מספר גדול יותר?',M(f(big)),[M(f(sm))],'על ציר המספרים, המספר שנמצא ימינה יותר הוא הגדול: '+M(f(sm)+' &lt; '+f(big))+'.')},
+function(){var a=ri(-12,-1),b,c=ri(-3,9);do{b=ri(-12,-1)}while(b===a);while(c===a||c===b)c++;var s=[a,b,c].sort(function(x,y){return x-y}),w=function(v){return M(v.map(f).join(' &lt; '))};
+ return mc('איזה סידור נכון, מהקטן לגדול?',w(s),[w(s.slice().reverse()),w([s[1],s[0],s[2]]),w([s[0],s[2],s[1]])],'בין מספרים שליליים, זה שרחוק יותר מהאפס הוא הקטן יותר. לכן: '+w(s)+'.',{one:1})},
+function(){var n=-(ri(1,14)+pick([.2,.3,.5,.7,.8])),lo=Math.floor(n),w=function(a){return M(f(a)+' , '+f(a+1))};return mc('בין אילו שני מספרים שלמים עוקבים נמצא '+M(f(n))+'?',w(lo),[w(lo+1),w(lo-1),w(-lo-1)],M(f(n))+' נמצא משמאל ל־'+M(f(lo+1))+' ומימין ל־'+M(f(lo))+': '+M(f(lo)+' &lt; '+f(n)+' &lt; '+f(lo+1))+'.')},
+function(){var v=nz(-11,11)/2;return num('איזה מספר מסומן בנקודה A?',v,'כל שנתה היא יחידה אחת. A נמצאת '+Math.abs(v)+' יחידות '+(v<0?'משמאל לאפס, ולכן המספר שלילי':'מימין לאפס')+': '+M(f(v))+'.',{fig:numline(v)})},
+function(){var k=ri(2,9)*10,t=pick([['חנות הפסידה ביום מסוים '+k+' שקלים. איזה מספר מתאר את התוצאה הכספית של אותו יום?',-k,'הפסד מתואר במספר שלילי'],['חנות הרוויחה ביום מסוים '+k+' שקלים. איזה מספר מתאר את התוצאה הכספית?',k,'רווח מתואר במספר חיובי'],['הטמפרטורה היא '+(k/10)+' מעלות מתחת לאפס. איזה מספר מתאר אותה?',-k/10,'מתחת לאפס = מספר שלילי'],['קומת הכניסה היא קומה 0. חניון נמצא '+(k/10)+' קומות מתחתיה. מה מספר הקומה שלו?',-k/10,'מתחת לקומה 0 = מספר שלילי']]);return num(t[0],t[1],t[2]+': '+M(f(t[1]))+'.')},
+function(){var a=ri(-8,-2),b=ri(0,4),l=[];for(var i=a+1;i<b;i++)l.push(f(i));return num('כמה מספרים שלמים גדולים מ־'+M(f(a))+' וקטנים מ־'+M(f(b))+'?',b-a-1,'המספרים הם: '+M(l.join(' , '))+' — בסך הכול '+(b-a-1)+'.')}
+];
+/* ---------- 2. opposites and absolute value ---------- */
+var G2=[
+function(){var n=ri(0,1)?nz(-20,20):nz(-19,19)/2;return num('מהו המספר הנגדי ל־'+M(f(n))+'?',-n,'מספרים נגדיים נמצאים באותו מרחק מהאפס, משני צדדיו: הנגדי ל־'+M(f(n))+' הוא '+M(f(-n))+'.')},
+function(){var n=ri(0,2)?-ri(1,20):ri(1,39)/2;return num(M('|'+f(n)+'| = ?'),Math.abs(n),'ערך מוחלט הוא המרחק מהאפס, ולכן הוא אף פעם לא שלילי: '+M('|'+f(n)+'| = '+f(Math.abs(n)))+'.')},
+function(){var a=nz(-12,12),b=nz(-12,12),v=ri(0,2);if(a>0&&b>0)a=-a;
+ if(v===0)return num(M('|'+f(a)+'| + |'+f(b)+'| = ?'),Math.abs(a)+Math.abs(b),M(Math.abs(a)+' + '+Math.abs(b)+' = '+(Math.abs(a)+Math.abs(b))));
+ if(v===1)return num(M('|'+f(a)+'| − |'+f(b)+'| = ?'),Math.abs(a)-Math.abs(b),M(Math.abs(a)+' − '+Math.abs(b)+' = '+f(Math.abs(a)-Math.abs(b))));
+ return num(M('|'+f(a)+' + '+p(b)+'| = ?'),Math.abs(a+b),'קודם מחשבים בתוך הערך המוחלט: '+M(f(a)+' + '+p(b)+' = '+f(a+b))+', ואז '+M('|'+f(a+b)+'| = '+Math.abs(a+b))+'.')},
+function(){var k=ri(2,15);return mc('לאילו מספרים יש ערך מוחלט '+k+'?',M(k+' , −'+k),['רק '+M(''+k),'רק '+M('−'+k),'אין מספר כזה'],'שני מספרים נמצאים במרחק '+k+' מהאפס: '+M(''+k)+' ו־'+M('−'+k)+'.')},
+function(){var a=-ri(1,12),b=ri(0,4)?ri(1,12):-a,s=Math.abs(a)>Math.abs(b)?'&gt;':Math.abs(a)<Math.abs(b)?'&lt;':'=';return mc('איזה סימן מתאים? '+M('|'+f(a)+'|  ⬜  |'+f(b)+'|'),s,[],M('|'+f(a)+'| = '+Math.abs(a))+' ו־'+M('|'+f(b)+'| = '+Math.abs(b))+', ולכן הסימן הוא '+M(s)+'.',{keep:['&lt;','=','&gt;']})},
+function(){var x=ri(2,15),neg=ri(0,1);return num(M(neg?'−(−'+x+') = ?':'−(+'+x+') = ?'),neg?x:-x,neg?'הנגדי של מספר שלילי הוא חיובי: '+M('−(−'+x+') = '+x)+'.':'הנגדי של מספר חיובי הוא שלילי: '+M('−(+'+x+') = −'+x)+'.')},
+function(){var n=nz(-18,18);return ri(0,1)?num('מה המרחק של '+M(f(n))+' מהאפס על ציר המספרים?',Math.abs(n),'המרחק מהאפס הוא הערך המוחלט: '+M('|'+f(n)+'| = '+Math.abs(n))+'.'):num('מה הסכום של '+M(f(n))+' ושל המספר הנגדי לו?',0,'סכום של מספר והנגדי שלו הוא תמיד 0: '+M(f(n)+' + '+p(-n)+' = 0')+'.')}
+];
+/* ---------- 3. addition ---------- */
+function exAdd(a,b){return (a<0)===(b<0)?'סימנים זהים: מחברים את הערכים המוחלטים ושומרים על הסימן.':'סימנים שונים: מחסרים את הערך המוחלט הקטן מהגדול, והסימן הוא של המספר שערכו המוחלט גדול יותר.'}
+var G3=[
+function(){var a=nz(-15,15),b=nz(-15,15);if(a>0&&b>0)b=-b;return num(M(f(a)+' + '+p(b)+' = ?'),a+b,exAdd(a,b)+' '+M(f(a)+' + '+p(b)+' = '+f(a+b)))},
+function(){var a=nz(-17,17)/2,b=nz(-9,9);if(a>0&&b>0)b=-b;if(ri(0,1)){var t=a;a=b;b=t}return num(M(f(a)+' + '+p(b)+' = ?'),a+b,exAdd(a,b)+' '+M(f(a)+' + '+p(b)+' = '+f(a+b)))},
+function(){var a=nz(-12,12),c=ri(-12,12);if(c===a)c++;return num('מהו המספר החסר? '+M(f(a)+' + ( ? ) = '+f(c)),c-a,'בודקים: '+M(f(a)+' + '+p(c-a)+' = '+f(c))+'.')},
+function(){var a=nz(-10,10),b=nz(-10,10),c=nz(-10,10);if(b>0&&c>0)c=-c;return num(M(f(a)+' + '+p(b)+' + '+p(c)+' = ?'),a+b+c,'מחשבים משמאל לימין: '+M(f(a)+' + '+p(b)+' = '+f(a+b))+', ואז '+M(f(a+b)+' + '+p(c)+' = '+f(a+b+c))+'.')},
+function(){var a=ri(2,12),b=ri(2,12),v=ri(0,2),L,R,eq,ex;if(a===b)b++;
+ if(v===0){L=f(-a)+' + '+p(b);R=f(b)+' + '+p(-a);eq=1;ex='בחיבור מותר להחליף את סדר המחוברים. שתי התוצאות: '+M(f(b-a))+'.'}
+ else if(v===1){L=f(a)+' + '+p(-b);R=f(-a)+' + '+p(b);eq=0;ex='התוצאות נגדיות: '+M(f(a-b))+' לעומת '+M(f(b-a))+'.'}
+ else{L=f(-a)+' + '+p(a)+' + '+p(-b);R=f(-b)+' + 0';eq=1;ex='סכום מספרים נגדיים הוא 0, ולכן שני הצדדים שווים ל־'+M(f(-b))+'.'}
+ return mc('האם התוצאות שוות?<br>'+M(L)+' &nbsp;⬜&nbsp; '+M(R),eq?'=':'≠',[],ex,{keep:['=','≠']})},
+function(){var a=nz(-3,3),b=pick([2,-2,1,-1,3,-3]),s=a+b;return mc(M(fr(a,4)+' + '+frp(b,4)+' = ?'),M(fr(s,4)),[M(fr(a-b,4)),M(fr(-s,4)),M(fr(s+(s<0?-1:1)*2,4))],'מביאים למכנה משותף 4 ומחברים את המונים: '+M(f(a)+' + '+p(b)+' = '+f(s))+' רבעים, כלומר '+M(fr(s,4))+'.')},
+function(){var s=ri(-6,2),c=[nz(-6,6),nz(-6,6),nz(-5,5)],w=c.map(function(x){return x>0?'עלתה ב־'+x:'ירדה ב־'+(-x)}),e=s+c[0]+c[1]+c[2];return num('הטמפרטורה הייתה '+M(f(s))+' מעלות. היא '+w[0]+' מעלות, אחר כך '+w[1]+', ולבסוף '+w[2]+'. מה הטמפרטורה עכשיו?',e,M(f(s)+' + '+p(c[0])+' + '+p(c[1])+' + '+p(c[2])+' = '+f(e)))}
+];
+/* ---------- 4. subtraction ---------- */
+function exSub(a,b){return 'חיסור הוא חיבור של המספר הנגדי: '+M(f(a)+' − '+p(b)+' = '+f(a)+' + '+p(-b)+' = '+f(a-b))+'.'}
+var G4=[
+function(){var a=nz(-15,15),b=nz(-15,15);return num(M(f(a)+' − '+p(b)+' = ?'),a-b,exSub(a,b))},
+function(){var a=nz(-15,15),b=-ri(1,15);return num(M(f(a)+' − '+p(b)+' = ?'),a-b,exSub(a,b))},
+function(){var a=nz(-80,80)/10,b=nz(-80,80)/10;return num(M(f(a)+' − '+p(b)+' = ?'),a-b,exSub(a,b))},
+function(){var a=nz(-9,9),b=nz(-9,9),plus=ri(0,1),c=plus?a+b:a-b;return mc('איזה סימן חסר?<br>'+M(f(a)+'  ⬜  '+p(b)+' = '+f(c)),plus?'+':'−',[],plus?M(f(a)+' + '+p(b)+' = '+f(c)):exSub(a,b),{keep:['+','−']})},
+function(){var b=-ri(1,12),a=ri(b+1,10);return num('בכמה גדול המספר '+M(f(a))+' מהמספר '+M(f(b))+'?',a-b,'מחסרים: '+M(f(a)+' − '+p(b)+' = '+f(a-b))+'.')},
+function(){var a=nz(-12,12),x=nz(-12,12);return num('מהו המספר החסר? '+M(f(a)+' − ( ? ) = '+f(a-x)),x,'בודקים: '+M(f(a)+' − '+p(x)+' = '+f(a-x))+'.')},
+function(){var a=-ri(1,4),b=ri(2,9),up=ri(0,1);return num('קומת הכניסה היא קומה 0. מעלית '+(up?'עלתה מקומה '+M(f(a))+' לקומה '+M(''+b):'ירדה מקומה '+M(''+b)+' לקומה '+M(f(a)))+'. כמה קומות היא עברה?',b-a,'ההפרש בין הקומות: '+M(b+' − '+p(a)+' = '+(b-a))+'.')},
+function(){var a=-ri(2,12),b=ri(1,9),c=-ri(1,9),d=ri(2,12);return num(M('('+f(a)+' + '+b+') − ('+f(c)+' + '+d+') = ?'),(a+b)-(c+d),'קודם הסוגריים: '+M(f(a+b)+' − '+p(c+d)+' = '+f(a+b-c-d))+'.')},
+function(){var a=pick([-5,-1,2,4,1,5]),b=pick([-5,-1,2,4,-2,-4]);return mc(M(fr(a,6)+' − '+frp(b,6)+' = ?'),M(fr(a-b,6)),[M(fr(a+b,6)),M(fr(b-a,6)),M(fr(-a-b,6))],'מכנה משותף 6: '+M(f(a)+' − '+p(b)+' = '+f(a-b))+' שישיות, כלומר '+M(fr(a-b,6))+'.')}
+];
+/* ---------- 5. removing parentheses ---------- */
+function chain(par){var a=nz(-9,9),n=3,s=f(a),flat=f(a),v=a;for(var i=0;i<n;i++){var op=ri(0,1)?1:-1,b=nz(-9,9),e=op*b;s+=(op>0?' + ':' − ')+p(b);flat+=(e>0?' + ':' − ')+Math.abs(e);v+=e}return{s:par?s:flat,flat:flat,v:v}}
+var G5=[
+function(){var a=nz(-9,9),b=ri(1,9),op=ri(0,1)?'+':'−',sg=ri(0,1)?'+':'−',rs=op===sg?'+':'−',ot=rs==='+'?'−':'+';return mc('איך כותבים בלי סוגריים?<br>'+M(f(a)+' '+op+' ('+sg+b+')'),M(f(a)+' '+rs+' '+b),[M(f(a)+' '+ot+' '+b),M(f(-a)+' '+rs+' '+b),M(f(-a)+' '+ot+' '+b)],'סימנים זהים הופכים ל־+ , סימנים שונים הופכים ל־− : '+M(op+'('+sg+b+') = '+rs+b)+'.')},
+function(){var c=chain(1);return num(M(c.s+' = ?'),c.v,'בלי סוגריים: '+M(c.flat+' = '+f(c.v))+'.')},
+function(){var c=chain(1);return num(M(c.s+' = ?'),c.v,'בלי סוגריים: '+M(c.flat+' = '+f(c.v))+'.')},
+function(){var c=chain(0);return num(M(c.s+' = ?'),c.v,'מחשבים משמאל לימין, או מקבצים חיוביים ושליליים בנפרד. התוצאה: '+M(f(c.v))+'.')},
+function(){var b=ri(2,12),op=ri(0,1)?'+':'−',sg=ri(0,1)?'+':'−',rs=op===sg?'+':'−';return mc('במה אפשר להחליף את '+M(op+' ('+sg+b+')')+'?',M(rs+' '+b),[],op===sg?'שני סימנים זהים הופכים לפלוס.':'שני סימנים שונים הופכים למינוס.',{keep:[M('+ '+b),M('− '+b)]})}
+];
+/* ---------- 6. multiplication ---------- */
+var G6=[
+function(){var a=nz(-9,9),b=nz(-9,9);if(a>0&&b>0)a=-a;return num(M(pm(a)+' · '+pm(b)+' = ?'),a*b,((a<0)===(b<0)?'סימנים זהים → מכפלה חיובית':'סימנים שונים → מכפלה שלילית')+': '+M(f(a*b))+'.')},
+function(){var n=ri(3,4),fs=[],neg=0,z=ri(0,6)===0;for(var i=0;i<n;i++){var v=nz(-9,9);fs.push(v);if(v<0)neg++}if(z)fs[ri(0,n-1)]=0;var good=z?'אפס':neg%2?'שלילית':'חיובית';
+ return mc('בלי לחשב — המכפלה היא:<br>'+M(fs.map(pm).join(' · ')),good,[],z?'אחד הגורמים הוא 0, ולכן המכפלה 0.':(neg===1?'יש גורם שלילי אחד':'יש '+neg+' גורמים שליליים')+'. מספר '+(neg%2?'אי־זוגי':'זוגי')+' של גורמים שליליים נותן מכפלה '+good+'.',{keep:['חיובית','שלילית','אפס']})},
+function(){var a=nz(-9,9),x=nz(-9,9);return num('מהו המספר החסר? '+M(pm(a)+' · ( ? ) = '+f(a*x)),x,'בודקים: '+M(pm(a)+' · '+pm(x)+' = '+f(a*x))+'.')},
+function(){var a=nz(-5,5),b=nz(-5,5),c=nz(-4,4);return num(M(pm(a)+' · '+pm(b)+' · '+pm(c)+' = ?'),a*b*c,M(pm(a)+' · '+pm(b)+' = '+f(a*b))+', ואז '+M(pm(a*b)+' · '+pm(c)+' = '+f(a*b*c))+'.')},
+function(){var a=pick([-0.5,0.5,-1.5,1.5,-2.5,-0.2,0.2]),b=nz(-8,8);if(a>0&&b>0)b=-b;return num(M(pm(a)+' · '+pm(b)+' = ?'),a*b,'מכפילים את הערכים המוחלטים וקובעים סימן: '+M(f(a*b))+'.')},
+function(){var a=nz(-9,9),b=nz(-6,6),c=nz(-6,6),sub=ri(0,1);if(b>0&&c>0)b=-b;return num(M(f(a)+(sub?' − ':' + ')+pm(b)+' · '+pm(c)+' = ?'),sub?a-b*c:a+b*c,'קודם כפל: '+M(pm(b)+' · '+pm(c)+' = '+f(b*c))+'. אחר כך: '+M(f(a)+(sub?' − ':' + ')+p(b*c)+' = '+f(sub?a-b*c:a+b*c))+'.')},
+function(){var k=pick([2,3,4,-2]),m=ri(1,5),x=pick([-1,-2,-3,-4,-1.5,-0.5,0,2]);return num('בוחרים מספר, כופלים אותו ב־'+M(f(k))+' ומחסרים '+m+' מהתוצאה. מה מתקבל כשבוחרים במספר '+M(f(x))+'?',k*x-m,M(pm(k)+' · '+pm(x)+' − '+m+' = '+f(k*x)+' − '+m+' = '+f(k*x-m)))}
+];
+/* ---------- 7. coordinate plane ---------- */
+function pt(x,y){return M('('+f(x)+' , '+f(y)+')')}
+function quad(x,y){return x>0&&y>0?'ברביע הראשון':x<0&&y>0?'ברביע השני':x<0&&y<0?'ברביע השלישי':x>0&&y<0?'ברביע הרביעי':y===0?'על ציר ה־x':'על ציר ה־y'}
+var G7=[
+function(){var x=nz(-5,5),y=nz(-5,5);if(Math.abs(x)===Math.abs(y))x=x>0?(x%5)+1:-((-x%5)+1);if(Math.abs(x)===Math.abs(y))y=-y>0?1:(Math.abs(y)===1?2:1);return mc('מהם שיעורי הנקודה A?',pt(x,y),[pt(y,x),pt(-x,y),pt(x,-y)],'קודם שיעור ה־x (ימינה או שמאלה מהראשית), ואחריו שיעור ה־y (למעלה או למטה): '+pt(x,y)+'.',{fig:plane({pts:[{x:x,y:y,l:'A'}]})})},
+function(){var x=nz(-6,6),y=nz(-6,6);return mc('היכן נמצאת הנקודה '+pt(x,y)+'?',quad(x,y),[],'x '+(x>0?'חיובי (ימינה)':'שלילי (שמאלה)')+', y '+(y>0?'חיובי (למעלה)':'שלילי (למטה)')+' → '+quad(x,y)+'.',{keep:['ברביע הראשון','ברביע השני','ברביע השלישי','ברביע הרביעי']})},
+function(){var v=nz(-6,6),onx=ri(0,1),x=onx?v:0,y=onx?0:v;return mc('היכן נמצאת הנקודה '+pt(x,y)+'?',quad(x,y),[],'כששיעור ה־y הוא 0 הנקודה על ציר ה־x, וכששיעור ה־x הוא 0 היא על ציר ה־y.',{keep:['על ציר ה־x','על ציר ה־y','ברביע הראשון','ברביע השלישי']})},
+function(){var x=nz(-5,5),y=nz(-5,5);return{t:'pt',q:'סמנו במערכת הצירים את הנקודה '+pt(x,y),ans:[x,y],ex:'מהראשית: '+Math.abs(x)+' '+(x>0?'ימינה':'שמאלה')+' ו־'+Math.abs(y)+' '+(y>0?'למעלה':'למטה')+'.',fig:''}},
+function(){var x=ri(-3,3),y=ri(-3,3),dx=nz(-3,3),dy=nz(-3,3);return mc('מהנקודה '+M('B('+f(x)+' , '+f(y)+')')+' מתקדמים '+Math.abs(dx)+' יחידות '+(dx>0?'ימינה':'שמאלה')+' ו־'+Math.abs(dy)+' יחידות '+(dy>0?'למעלה':'למטה')+'. לאיזו נקודה מגיעים?',pt(x+dx,y+dy),[pt(x-dx,y+dy),pt(x+dx,y-dy),pt(x+dy,y+dx),pt(x-dx,y-dy)],'ימינה/שמאלה משנה את x: '+M(f(x)+' → '+f(x+dx))+'. למעלה/למטה משנה את y: '+M(f(y)+' → '+f(y+dy))+'.')},
+function(){var x1=ri(-5,-1),x2=ri(1,5),y1=ri(-4,-1),y2=ri(1,5),w=x2-x1,h=y2-y1,per=ri(0,1);return num(per?'מהו היקף המלבן ABCD? (כל משבצת היא יחידה אחת)':'מהו שטח המלבן ABCD? (כל משבצת היא יחידה אחת)',per?2*(w+h):w*h,'אורך '+M('AB = '+x2+' − '+p(x1)+' = '+w)+', גובה '+M('BC = '+y2+' − '+p(y1)+' = '+h)+'. '+(per?'היקף: '+M('2 · ('+w+' + '+h+') = '+2*(w+h)):'שטח: '+M(w+' · '+h+' = '+w*h))+'.',{fig:plane({poly:[[x1,y1],[x2,y1],[x2,y2],[x1,y2]],pts:[{x:x1,y:y1,l:'A',dx:-16,dy:-16},{x:x2,y:y1,l:'B',dy:-16},{x:x2,y:y2,l:'C'},{x:x1,y:y2,l:'D',dx:-16}]})})},
+function(){var a=ri(-6,-1),b=ri(1,6),c=nz(-5,5),hz=ri(0,1);return num('מה אורך הקטע AB, כאשר '+M('A('+(hz?f(a)+' , '+f(c):f(c)+' , '+f(a))+')')+' ו־'+M('B('+(hz?f(b)+' , '+f(c):f(c)+' , '+f(b))+')')+'?',b-a,'הקטע '+(hz?'אופקי':'אנכי')+', ולכן האורך הוא ההפרש בין שיעורי ה־'+(hz?'x':'y')+': '+M(b+' − '+p(a)+' = '+(b-a))+'.')},
+function(){var x1=ri(-5,-1),y1=ri(-4,-1),w=2*ri(1,3),h=ri(2,5);if(x1+w>6)w=2;return num('מהו שטח המשולש ABC? (כל משבצת היא יחידה אחת)',w*h/2,'משולש ישר־זווית: חצי ממכפלת הניצבים. '+M('('+w+' · '+h+') : 2 = '+w*h/2)+'.',{fig:plane({poly:[[x1,y1],[x1+w,y1],[x1,y1+h]],pts:[{x:x1,y:y1,l:'A',dx:-16,dy:-16},{x:x1+w,y:y1,l:'B',dy:-16},{x:x1,y:y1+h,l:'C',dx:-16}]})})}
+];
+/* ---------- 8. angles ---------- */
+function A(s){return M('∢'+s)}
+var G8=[
+function(){var k=ri(0,3),d=[ri(5,89),90,ri(91,175),180][k],n=['חדה','ישרה','קהה','שטוחה'];return mc('איזו זווית היא זווית של '+M(d+'°')+'?',n[k],[],'חדה: קטנה מ־90°. ישרה: 90°. קהה: בין 90° ל־180°. שטוחה: 180°.',{keep:n})},
+function(){var a=2*ri(20,85);return num(A('ABC = '+a+'°')+'. הקרן BD חוצה את הזווית. '+A('DBC = ?'),a/2,'חוצה זווית מחלק אותה לשתי זוויות שוות: '+M(a+'° : 2 = '+deg(a/2))+'.',{unit:'°'})},
+function(){var a=2*ri(30,85);return num(A('ABC = '+a+'°')+'. BD חוצה את '+A('ABC')+', ו־BE חוצה את '+A('DBC')+'. '+A('EBC = ?'),a/4,M(a+'° : 2 = '+deg(a/2))+', ואז '+M(deg(a/2)+' : 2 = '+deg(a/4))+'.',{unit:'°'})},
+function(){var a=ri(25,155);return num('שתי הזוויות צמודות. מה גודל הזווית המסומנת ב־?',180-a,'זוויות צמודות משלימות ל־180°: '+M('180° − '+a+'° = '+(180-a)+'°')+'.',{fig:figAdj(a),unit:'°'})},
+function(){var a=ri(25,155);return num('שני ישרים נחתכים. מה גודל הזווית המסומנת ב־?',a,'זוויות קודקודיות שוות זו לזו, ולכן גם היא '+M(a+'°')+'.',{fig:figX(a,1),unit:'°'})},
+function(){var a=ri(25,155);return num('שני ישרים נחתכים. מה גודל הזווית המסומנת ב־?',180-a,'הזווית צמודה לזווית הנתונה: '+M('180° − '+a+'° = '+(180-a)+'°')+'.',{fig:figX(a,0),unit:'°'})},
+function(){var x=ri(20,80),y=ri(20,80);return ri(0,1)?num('הקרן QS עוברת בתוך הזווית '+A('PQR')+'. '+A('PQS = '+x+'°')+', '+A('SQR = '+y+'°')+'. '+A('PQR = ?'),x+y,'סכום זוויות: '+M(x+'° + '+y+'° = '+(x+y)+'°')+'.',{unit:'°'}):num('הקרן UW עוברת בתוך הזווית '+A('TUX')+'. '+A('TUX = '+(x+y)+'°')+', '+A('TUW = '+x+'°')+'. '+A('WUX = ?'),y,'הפרש זוויות: '+M((x+y)+'° − '+x+'° = '+y+'°')+'.',{unit:'°'})},
+function(){var x=2*ri(15,40),y=ri(20,70);return num('הקרן QS עוברת בתוך '+A('PQR')+'. '+A('PQS = '+x+'°')+', '+A('SQR = '+y+'°')+', ו־QZ חוצה את '+A('PQS')+'. '+A('ZQR = ?'),x/2+y,A('ZQS = '+x+'° : 2 = '+x/2+'°')+', ולכן '+A('ZQR = '+x/2+'° + '+y+'° = '+(x/2+y)+'°')+'.',{unit:'°'})},
+function(){return pick([function(){return mc('זוויות קודקודיות הן תמיד…','שוות זו לזו',['משלימות ל־180°','משלימות ל־90°','חדות'],'זוויות קודקודיות נוצרות משני ישרים נחתכים והן שוות.',{one:1})},function(){return mc('סכום שתי זוויות צמודות הוא…',M('180°'),[M('90°'),M('360°'),M('100°')],'זוויות צמודות יוצרות יחד זווית שטוחה: 180°.')},function(){return mc('הזווית הצמודה לזווית חדה היא…','קהה',['חדה','ישרה','שטוחה'],'אם אחת קטנה מ־90°, המשלימה שלה ל־180° גדולה מ־90°.')},function(){return mc('הזווית הצמודה לזווית ישרה היא…','ישרה',['חדה','קהה','שטוחה'],M('180° − 90° = 90°')+'.')}])()},
+function(){var a=2*ri(15,75);return num('שני ישרים נחתכים, ואחת הזוויות היא '+M(a+'°')+'. חוצים את הזווית הצמודה לה. מה גודל כל אחד משני החלקים?',(180-a)/2,'הצמודה: '+M('180° − '+a+'° = '+(180-a)+'°')+'. חצי ממנה: '+M(deg((180-a)/2))+'.',{unit:'°'})}
+];
+/* ---------- 9. triangles ---------- */
+var NOTE='<div class="note">הסרטוט להמחשה בלבד</div>';
+var G9=[
+function(){var a=ri(25,95),b=ri(25,150-a),c=180-a-b;return num('מה גודל הזווית המסומנת ב־?',c,'סכום הזוויות במשולש 180°: '+M('180° − '+a+'° − '+b+'° = '+c+'°')+'.',{fig:figTri(a,b,c,[a+'°',b+'°','?'])+NOTE,unit:'°'})},
+function(){var h=2*ri(10,70),b=(180-h)/2;return num('משולש שווה־שוקיים שזווית הראש שלו '+M(h+'°')+'. מה גודל כל זווית בסיס?',b,'זוויות הבסיס שוות: '+M('(180° − '+h+'°) : 2 = '+b+'°')+'.',{fig:figTri(b,b,h,['?','?',h+'°'])+NOTE,unit:'°'})},
+function(){var b=ri(25,80),h=180-2*b;return num('משולש שווה־שוקיים שכל זווית בסיס שלו '+M(b+'°')+'. מה גודל זווית הראש?',h,M('180° − 2 · '+b+'° = '+h+'°')+'.',{fig:figTri(b,b,h,[b+'°',b+'°','?'])+NOTE,unit:'°'})},
+function(){var a=ri(15,75);return num('משולש ישר־זווית שאחת מזוויותיו החדות '+M(a+'°')+'. מה גודל הזווית החדה השנייה?',90-a,'שתי הזוויות החדות במשולש ישר־זווית משלימות ל־90°: '+M('90° − '+a+'° = '+(90-a)+'°')+'.',{fig:figTri(90,a,90-a,['90°',a+'°','?'])+NOTE,unit:'°'})},
+function(){var k=ri(0,2),a,b,c;if(k===0){a=ri(50,80);b=ri(50,80);c=180-a-b}else if(k===1){a=90;b=ri(20,70);c=90-b}else{a=ri(95,130);b=ri(15,40);c=180-a-b}var n=['חד־זוויות','ישר־זווית','קהה־זווית'];return mc('זוויות המשולש הן '+M(a+'° , '+b+'° , '+c+'°')+'. המשולש הוא:',n[k],[],k===0?'כל הזוויות קטנות מ־90°.':k===1?'אחת הזוויות היא בדיוק 90°.':'אחת הזוויות גדולה מ־90°.',{keep:n})},
+function(){var k=ri(0,2),a,b,c;if(k===0){a=b=c=60}else if(k===1){a=b=pick([35,40,50,55,65,70,72,80]);c=180-2*a}else{a=ri(40,60);b=a+ri(7,20);c=180-a-b;if(c===a||c===b){b+=3;c-=3}}var n=['שווה־צלעות','שווה־שוקיים','שונה־צלעות'],t=shuf([a,b,c]);return mc('זוויות המשולש הן '+M(t[0]+'° , '+t[1]+'° , '+t[2]+'°')+'. לפי צלעותיו המשולש הוא:',n[k],[],k===0?'שלוש זוויות שוות (60°) → שלוש צלעות שוות.':k===1?'שתי זוויות שוות → מול זוויות שוות יש צלעות שוות.':'אין שתי זוויות שוות, ולכן אין שתי צלעות שוות.',{keep:n})},
+function(){var a,b,c,d;do{a=ri(60,125);b=ri(60,125);c=ri(60,125);d=360-a-b-c}while(d<40||d>160);return num('במרובע שלוש זוויות: '+M(a+'° , '+b+'° , '+c+'°')+'. מה גודל הזווית הרביעית?',d,'סכום הזוויות במרובע 360°: '+M('360° − '+a+'° − '+b+'° − '+c+'° = '+d+'°')+'.',{unit:'°'})},
+function(){var a=ri(30,80),b=ri(30,70);return num('במשולש ABC: '+A('A = '+a+'°')+', '+A('B = '+b+'°')+'. מאריכים את הצלע BC מעבר ל־C. מה גודל הזווית הצמודה ל־'+A('C')+'?',a+b,A('C = 180° − '+a+'° − '+b+'° = '+(180-a-b)+'°')+'. הצמודה לה: '+M('180° − '+(180-a-b)+'° = '+(a+b)+'°')+'.',{unit:'°'})},
+function(){var a=ri(30,90),b=ri(30,80),ok=ri(0,1),c=180-a-b+(ok?0:pick([-10,10,20]));return mc('האם קיים משולש שזוויותיו '+M(a+'° , '+b+'° , '+c+'°')+'?',ok?'כן':'לא',[],'הסכום הוא '+M((a+b+c)+'°')+'. '+(ok?'זה בדיוק 180°.':'סכום הזוויות במשולש חייב להיות 180°.'),{keep:['כן','לא']})},
+function(){return pick([function(){return num('מה גודל כל זווית במשולש שווה־צלעות?',60,M('180° : 3 = 60°')+'.',{unit:'°'})},function(){return num('מה סכום הזוויות במרובע?',360,'אלכסון מחלק מרובע לשני משולשים: '+M('2 · 180° = 360°')+'.',{unit:'°'})},function(){var a=ri(40,75),b=ri(30,60);return num('אלכסון מחלק מרובע לשני משולשים. במשולש אחד שתי זוויות: '+M(a+'° , '+b+'°')+'. מה גודל הזווית השלישית שלו?',180-a-b,M('180° − '+a+'° − '+b+'° = '+(180-a-b)+'°')+'.',{unit:'°'})}])()}
+];
+var RULE={
+ n1:'ככל שמספר נמצא ימינה יותר על ציר המספרים — הוא גדול יותר. כל מספר שלילי קטן מ־0 ומכל מספר חיובי.',
+ n2:'מספרים נגדיים: אותו מרחק מהאפס, סימנים הפוכים. ערך מוחלט = המרחק מהאפס, ולכן אף פעם לא שלילי.',
+ n3:'סימנים זהים: מחברים ושומרים על הסימן. סימנים שונים: מחסרים, והסימן הוא של בעל הערך המוחלט הגדול.',
+ n4:'חיסור = חיבור המספר הנגדי: '+M('a − (−b) = a + b')+' , '+M('a − (+b) = a − b')+'.',
+ n5:M('+(+) → +')+' &nbsp; '+M('−(−) → +')+' &nbsp; '+M('+(−) → −')+' &nbsp; '+M('−(+) → −'),
+ n6:'סימנים זהים → מכפלה חיובית. סימנים שונים → מכפלה שלילית. כפל קודם לחיבור ולחיסור.',
+ ax:'נקודה נכתבת '+M('(x , y)')+': קודם ימינה/שמאלה, אחר כך למעלה/למטה. רביע ראשון '+M('(+,+)')+', שני '+M('(−,+)')+', שלישי '+M('(−,−)')+', רביעי '+M('(+,−)')+'.',
+ an:'חדה: קטנה מ־90°. ישרה: 90°. קהה: בין 90° ל־180°. שטוחה: 180°. זוויות צמודות: סכומן 180°. זוויות קודקודיות: שוות.',
+ tr:'סכום הזוויות במשולש 180°, ובמרובע 360°. במשולש שווה־שוקיים זוויות הבסיס שוות.'};
+var LEVELS=[
+ {id:'n1',sec:'מספרים מכוונים',em:'🌡️',nm:'הכרת המספרים השליליים',g:G1},
+ {id:'n2',em:'↔️',nm:'נגדיים וערך מוחלט',g:G2},
+ {id:'n3',em:'➕',nm:'חיבור מספרים מכוונים',g:G3},
+ {id:'n4',em:'➖',nm:'חיסור מספרים מכוונים',g:G4},
+ {id:'n5',em:'🧹',nm:'השמטת סוגריים',g:G5},
+ {id:'n6',em:'✖️',nm:'כפל מספרים מכוונים',g:G6},
+ {id:'ax',sec:'מערכת צירים',em:'🗺️',nm:'ארבעת הרביעים ושטחים',g:G7},
+ {id:'an',sec:'זוויות',em:'📐',nm:'חוצה זווית, צמודות וקודקודיות',g:G8},
+ {id:'tr',em:'🔺',nm:'זוויות במשולש ובמרובע',g:G9},
+ {id:'exam',sec:'הכול ביחד',em:'🏆',nm:'מבחן אימון — 20 שאלות מכל הנושאים',exam:true,mix:[1,2,2,2,2,2,3,3,3]}
+];
+function build(L){var out=[],i;if(L.exam){L.mix.forEach(function(n,k){var gs=shuf(LEVELS[k].g).slice(0,n);gs.forEach(function(g){out.push({g:g,id:LEVELS[k].id})})});return out}
+ var gs=[];while(gs.length<8)gs=gs.concat(shuf(L.g));return gs.slice(0,8).map(function(g){return{g:g,id:L.id}})}
+//LOGIC-END
+
+var $=function(id){return document.getElementById(id)};
+var KEY='mivhan-bakis-z-v1',save={best:{},mute:false};
+try{var raw=localStorage.getItem(KEY);if(raw)save=Object.assign(save,JSON.parse(raw))}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+var G=null;
+
+/* ---------- sound + confetti ---------- */
+var AC=null;
+function tone(fq,t,d,type){if(save.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=fq;g.gain.setValueAtTime(.12,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
+function sOk(){tone(660,0,.12);tone(990,.1,.2)}
+function sBad(){tone(190,0,.2,'square')}
+function sTap(){tone(520,0,.04,'triangle')}
+function sWin(){[523,659,784,1047,1319].forEach(function(x,i){tone(x,i*.12,.25)})}
+$('snd').onclick=function(){save.mute=!save.mute;persist();this.textContent=save.mute?'🔇':'🔊';sTap()};
+$('snd').textContent=save.mute?'🔇':'🔊';
+var cv=$('fx'),cx=cv.getContext('2d'),parts=[],raf=0,still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function boom(n){if(still)return;cv.width=innerWidth;cv.height=innerHeight;var cols=['#ff4f9a','#27d3c3','#ffd43b','#7c5cff','#fff'];for(var i=0;i<n;i++)parts.push({x:innerWidth/2+ri(-80,80),y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:ri(6,12),c:pick(cols),r:Math.random()*6,l:ri(60,110)});if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(function(q){return q.l-->0&&q.y<cv.height+20});parts.forEach(function(q){q.vy+=.35;q.x+=q.vx;q.y+=q.vy;q.r+=.2;cx.save();cx.translate(q.x,q.y);cx.rotate(q.r);cx.fillStyle=q.c;cx.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);cx.restore()});raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+/* ---------- screens ---------- */
+function show(id){['home','play','done'].forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0)}
+function medal(pc){return pc>=90?'🥇':pc>=70?'🥈':pc>=50?'🥉':''}
+function home(){var h='',gold=0,open=false;LEVELS.forEach(function(L,i){var b=save.best[L.id];if(b>=90)gold++;if(L.sec){if(open)h+='</div>';h+='<div class="sec">'+L.sec+'</div><div class="lvls">';open=true}
+ h+='<button class="lv'+(L.exam?' exam':'')+'" data-i="'+i+'"><span class="em">'+L.em+'</span><span><b>'+L.nm+'</b><span class="st">'+(b===undefined?'עוד לא שוחק':'שיא: '+b+'% '+medal(b))+'</span></span></button>'});
+ $('lvls').innerHTML=h+'</div>';$('total').textContent='🥇 '+gold+' מתוך '+LEVELS.length+' מדליות זהב';show('home')}
+$('lvls').onclick=function(e){var b=e.target.closest('.lv');if(b){sTap();start(+b.dataset.i)}};
+$('back').onclick=function(){sTap();home()};$('dHome').onclick=function(){sTap();home()};$('dAgain').onclick=function(){sTap();start(G.li)};
+
+function start(li){var L=LEVELS[li];G={li:li,L:L,list:build(L),qi:0,score:0,streak:0};$('lvname').textContent=L.em+' '+(L.exam?'מבחן אימון':L.nm);show('play');ask()}
+function ask(){var it=G.list[G.qi],q=it.g();G.q=q;G.tries=0;G.done=false;G.inp='';G.sel=null;
+ $('ruleT').innerHTML=RULE[it.id];$('rule').open=false;$('rule').classList.toggle('hide',!!G.L.exam);
+ $('q').innerHTML=q.q;$('fb').innerHTML='';$('go').textContent='בדיקה ✔';
+ $('qn').textContent=(G.qi+1)+'/'+G.list.length;$('streak').textContent='🔥 '+G.streak;$('fill').style.width=(G.qi/G.list.length*100)+'%';
+ $('pad').classList.toggle('hide',q.t!=='num');$('go').classList.toggle('hide',q.t==='mc');
+ render()}
+function render(){var q=G.q,h='';
+ if(q.t==='pt'){var pts=[];if(G.sel)pts.push({x:G.sel[0],y:G.sel[1],c:G.done?(G.right?'#18a868':'#e5484d'):'#7c5cff'});if(G.done&&!G.right)pts.push({x:q.ans[0],y:q.ans[1],c:'#18a868',l:'✓'});$('fig').innerHTML=plane({pts:pts})+(G.done?'':'<div class="note">נוגעים בנקודה המתאימה על הרשת</div>')}
+ else $('fig').innerHTML=q.fig;
+ if(q.t==='num'){var s=G.inp.replace('-','−');h='<div class="ansbox'+(G.done?(G.right?' ok':' bad'):'')+'">'+(s===''?'<span class="ph">התשובה שלך</span>':s+q.unit)+'</div>'}
+ if(q.t==='mc'){h='<div class="opts'+(q.one?' one':'')+'">';q.opts.forEach(function(o,i){var c='opt';if(G.done){if(i===q.ans)c+=' ok';else if(i===G.sel)c+=' bad'}h+='<button class="'+c+'" data-o="'+i+'">'+o+'</button>'});h+='</div>'}
+ $('inp').innerHTML=h}
+function fx(id,cls){var el=$(id);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function shown(q){return q.t==='num'?M(f(q.ans)+q.unit):q.t==='pt'?pt(q.ans[0],q.ans[1]):q.opts[q.ans]}
+function finishQ(right){var q=G.q;G.done=true;G.right=right;var pts=right?(G.tries===0?2:1):0;G.score+=pts;
+ if(right){if(G.tries===0)G.streak++;sOk();fx('card','pop');if(pts===2)boom(G.streak>=3?45:22);$('fb').innerHTML='<div class="fb g"><b>'+pick(['נכון!','בול!','מדויק!','יפה מאוד!','מעולה!'])+(G.streak>=3?' 🔥 רצף של '+G.streak:'')+'</b>'+q.ex+'</div>'}
+ else{G.streak=0;sBad();fx('card','shake');$('fb').innerHTML='<div class="fb r"><b>התשובה הנכונה: '+shown(q)+'</b>'+q.ex+'</div>'}
+ $('pad').classList.add('hide');$('go').classList.remove('hide');$('go').textContent=G.qi+1>=G.list.length?'סיום 🏁':'הבא ◀';
+ $('streak').textContent='🔥 '+G.streak;$('fill').style.width=((G.qi+1)/G.list.length*100)+'%';render();
+ setTimeout(function(){$('go').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})},60)}
+function retry(){G.tries++;G.streak=0;sBad();fx('card','shake');$('streak').textContent='🔥 0';$('fb').innerHTML='<div class="fb w"><b>לא בדיוק — יש עוד ניסיון אחד</b>כדאי לבדוק שוב את החישוב ואת הסימן.</div>'}
+
+$('inp').onclick=function(e){var b=e.target.closest('.opt');if(!b||G.done)return;G.sel=+b.dataset.o;finishQ(G.sel===G.q.ans)};
+$('fig').onclick=function(e){if(!G||G.q.t!=='pt'||G.done)return;var s=e.target.closest('svg');if(!s)return;var r=s.getBoundingClientRect(),k=300/r.width,x=Math.round(((e.clientX-r.left)*k-150)/22),y=Math.round((150-(e.clientY-r.top)*k)/22);if(Math.abs(x)>6||Math.abs(y)>6)return;sTap();G.sel=[x,y];render()};
+$('go').onclick=function(){var q=G.q;
+ if(G.done){G.qi++;if(G.qi>=G.list.length)finish();else ask();return}
+ if(q.t==='num'){var v=parseFloat(G.inp);if(isNaN(v)){fx('card','shake');return}if(Math.abs(v-q.ans)<1e-6)finishQ(true);else if(G.tries===0){retry();render()}else finishQ(false)}
+ else if(q.t==='pt'){if(!G.sel){fx('card','shake');return}if(G.sel[0]===q.ans[0]&&G.sel[1]===q.ans[1])finishQ(true);else if(G.tries===0){retry();render()}else finishQ(false)}};
+
+/* ---------- keypad ---------- */
+$('pad').innerHTML=['1','2','3','⌫','4','5','6','±','7','8','9','.'].map(function(k){return '<button data-k="'+k+'"'+(/\d/.test(k)?'':' class="fn"')+'>'+(k==='±'?'+/−':k)+'</button>'}).join('')+'<button data-k="0" class="w2">0</button><button data-k="C" class="fn w2">ניקוי</button>';
+$('pad').onclick=function(e){var b=e.target.closest('button');if(b)key(b.dataset.k)};
+function key(k){if(!G||G.done||G.q.t!=='num')return;sTap();var s=G.inp;
+ if(k==='⌫')s=s.slice(0,-1);else if(k==='C')s='';else if(k==='±')s=s[0]==='-'?s.slice(1):'-'+s;else if(k==='.'){if(s.indexOf('.')<0)s+=(s===''||s==='-'?'0.':'.')}else if(s.replace(/[-.]/g,'').length<6)s+=k;
+ G.inp=s;render()}
+document.addEventListener('keydown',function(e){if(!G||$('play').classList.contains('hide'))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='-')key('±');else if(e.key==='.')key('.');else if(e.key==='Enter'&&!$('go').classList.contains('hide'))$('go').click()});
+
+function finish(){var max=G.list.length*2,pc=Math.round(G.score/max*100);if(save.best[G.L.id]===undefined||pc>save.best[G.L.id]){save.best[G.L.id]=pc;persist()}
+ $('dEm').textContent=medal(pc)||'💪';$('dT').textContent=pc>=90?'מוכנים למבחן!':pc>=70?'כמעט שם!':pc>=50?'בדרך הנכונה':'שווה עוד סיבוב';
+ $('dPct').textContent=pc+'%';$('dP').textContent=(G.L.exam?'מבחן אימון':G.L.nm)+' · '+G.score+' מתוך '+max+' נקודות';show('done');if(pc>=50){sWin();boom(pc>=90?160:80)}}
+home();
+</script>
+</body>
+</html>
